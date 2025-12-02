@@ -1,0 +1,21 @@
+[project]
+name = "seekcli"
+version = "0.1.0"
+description = "An Agentic AI Ecosystem in your Terminal"
+authors = [{ name = "Hiran Das", email = "dabbler2610@proton.me" }]
+license = { text = "MIT" }
+readme = "README.md"
+requires-python = ">=3.10,<4.0"
+dependencies = [
+    "textual (>=6.7.0,<7.0.0)",
+    "prompt-toolkit (>=3.0.52,<4.0.0)",
+    "typer (>=0.20.0,<0.21.0)",
+    "art (>=6.5,<7.0)",
+]
+
+[tool.poetry.scripts]
+seekcli = "seekcli.main:app"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
