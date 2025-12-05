@@ -1,59 +1,126 @@
+$screen-bg: rgb(40, 42, 54);
+$user-prompt-bg: rgb(68, 71, 90);
+
 Screen {
     layout: vertical;
-    background: rgb(40, 42, 54);
+    background: $screen-bg;
     padding: 0;
+    min-width: 70;
 }
 
-
-AppUIBanner {
-    layout: vertical;        /* Stack children vertically */
-    width: 100%;             /* Full width of the screen */
-    height: auto;            /* Adjust height based on content */
-    content-align: center middle; /* Center the ASCII art horizontally and vertically */
-    padding: 1;              /* Add some breathing space */
-    background: rgb(40, 42, 54);    /* Use theme surface color or customize */
+AppMainHelp {
+    layout: vertical;
+    /* Stack children vertically */
+    width: 100%;
+    /* Full width of the screen */
+    height: auto;
+    background: $screen-bg;
+    content-align: center middle;
+    /* Use theme surface color or customize */
     border: none;
 }
 
-AppUIBanner > .banner {
-    text-align: center;      /* Center the ASCII art text */
-    text-style: bold;        /* Make ASCII art bold */
-    margin: 0;               /* Remove extra space */
-    padding: 0;              /* Tight fit */
-    overflow: hidden;        /* Prevent scrollbars if art fits */
+AppMainHelp #mainhelp {
+    /* Make ASCII art bold */
+    text-align: center;
+    text-style: bold;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    height: auto;
+    border: white;
+    overflow: hidden;
+    padding-top: 1;
+    padding-bottom: 1;
+    margin-left: 20;
+    margin-right: 20;
 }
 
+AppInfo {
+    layout: vertical;
+    dock: top;
+    /* Stack children vertically */
+    width: 100%;
+    /* Full width of the screen */
+    min-width: 70;
+    height: auto;
+    /* Adjust height based on content */
+    content-align: center middle;
+    /* Center the ASCII art horizontally and vertically */
+    padding: 1;
+    /* Add some breathing space */
+    background: $screen-bg;
+    /* Use theme surface color or customize */
+    border: none;
+    margin: 10 10 0 10;
+}
+
+AppInfo #appbanner {
+    text-align: center;
+    /* Center the ASCII art text */
+    text-style: bold;
+    /* Make ASCII art bold */
+    margin: 0;
+    /* Remove extra space */
+    padding: 0;
+    /* Tight fit */
+    overflow: hidden;
+    /* Prevent scrollbars if art fits */
+    width: 100%;
+    border: white;
+    height: auto;
+}
+
+AppInfo #appinfo {
+    text-align: center;
+    /* Center the ASCII art text */
+    text-style: bold;
+    /* Make ASCII art bold */
+    margin: 0;
+    /* Remove extra space */
+    padding: 0;
+    /* Tight fit */
+    overflow: hidden;
+    /* Prevent scrollbars if art fits */
+    width: 100%;
+}
 
 AppUIPrompt {
     layout: grid;
     grid-size: 2;
-    grid-columns: auto 1fr;  /* prompt symbol + expanding editor */
+    grid-columns: auto 1fr;
+    /* prompt symbol + expanding editor */
     grid-gutter: 0;
-    content-align: left middle;
+    content-align: center middle;
     dock: bottom;
     height: auto;
     width: 100%;
-    margin: 5 10 5 10;
-    background: rgb(68, 71, 90);
-    border-left: outer rgb(220,163,163);
+    min-width: 70;
+    margin-bottom: 9;
+    margin-left: 10;
+    margin-right: 10;
+    background: $user-prompt-bg;
+    border-left: outer rgb(220, 163, 163);
+    border-right: outer rgb(220, 163, 163);
 }
 
 
-AppUIPrompt > .prompt {
-    color: whitesmoke;
-    padding: 0;
+AppUIPrompt>.promptsymbol {
+    color: #E1F7D5;
+    padding: 1;
     height: auto;
     content-align: left middle;
-    width: 4;
+    width: 100%;
     min-height: 0;
 }
 
-AppUIPrompt > TextArea {
+AppUIPrompt #user_intent {
+    color: whitesmoke;
     width: 100%;
-    height: auto;        /* change to increase visible rows */
+    height: auto;
+    /* change to increase visible rows */
     min-height: 0;
-    padding: 0;
-    margin: 0;
+    padding: 1;
     border: none;
-    background: rgb(68, 71, 90);
+    background: $user-prompt-bg;
 }
