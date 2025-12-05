@@ -2,26 +2,16 @@ __all__ = ["__version__"]
 __version__ = "0.1.0"
 
 
-from rich.console import Console
-from typing_extensions import Annotated
 from typing import Optional
+
 import typer
+from rich.console import Console
 from rich.text import Text
 from typer import rich_utils
-from prompt_toolkit import PromptSession
-from prompt_toolkit.styles import Style
-
-
-appPrompt_FrameColor = Style.from_dict(
-    {
-        "frame.border": "#87CEFA",
-    }
-)
+from typing_extensions import Annotated
 
 # app console object
 appconsole = Console()
-# app prompt session
-appPromptSession = PromptSession(">> ", show_frame=True, style=appPrompt_FrameColor)
 
 # app emoji's used
 _app_flash_emoji = "[rgb(255,215,0)]:zap-text:[/rgb(255,215,0)]"

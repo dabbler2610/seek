@@ -1,29 +1,28 @@
 from typing import Optional
 
 import typer
-
-# from art import text2art
-# from rich.text import Text
 from typing_extensions import Annotated
 
 from seekcli import (
     _HELP_OPTION,
-    _app_version_tag,
-    gradient_ascii,
-    _app_epilog,
     _app_description,
+    _app_epilog,
+    _app_version_tag,
     appconsole,
-    appPromptSession,
+    gradient_ascii,
 )
+from seekcli.appUI import AppUI
 
 # main app entry point
-app = typer.Typer(
+appcli = typer.Typer(
     rich_markup_mode="rich",
     add_completion=False,
     add_help_option=False,
     epilog=_app_epilog,
     help=_app_description,
 )
+
+appUI = AppUI()
 
 
 def _app_version_callback(value: bool) -> None:
@@ -35,7 +34,7 @@ def _app_version_callback(value: bool) -> None:
         raise typer.Exit()
 
 
-@app.callback(invoke_without_command=True)
+@appcli.callback(invoke_without_command=True)
 def main(
     version: Annotated[
         Optional[bool],
@@ -50,15 +49,8 @@ def main(
     ] = False,
     help: _HELP_OPTION = False,
 ) -> None:
-    while True:
-        try:
-            intent = appPromptSession.prompt()
-        except (KeyboardInterrupt, EOFError):
-            break
-        else:
-            print("User Intent is :", intent)
-    print("GoodBye!")
+    appUI.run()
 
 
 if __name__ == "__main__":
-    app()
+    appcli()
