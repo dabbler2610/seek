@@ -1,0 +1,59 @@
+Screen {
+    layout: vertical;
+    background: rgb(40, 42, 54);
+    padding: 0;
+}
+
+
+AppUIBanner {
+    layout: vertical;        /* Stack children vertically */
+    width: 100%;             /* Full width of the screen */
+    height: auto;            /* Adjust height based on content */
+    content-align: center middle; /* Center the ASCII art horizontally and vertically */
+    padding: 1;              /* Add some breathing space */
+    background: rgb(40, 42, 54);    /* Use theme surface color or customize */
+    border: none;
+}
+
+AppUIBanner > .banner {
+    text-align: center;      /* Center the ASCII art text */
+    text-style: bold;        /* Make ASCII art bold */
+    margin: 0;               /* Remove extra space */
+    padding: 0;              /* Tight fit */
+    overflow: hidden;        /* Prevent scrollbars if art fits */
+}
+
+
+AppUIPrompt {
+    layout: grid;
+    grid-size: 2;
+    grid-columns: auto 1fr;  /* prompt symbol + expanding editor */
+    grid-gutter: 0;
+    content-align: left middle;
+    dock: bottom;
+    height: auto;
+    width: 100%;
+    margin: 5 10 5 10;
+    background: rgb(68, 71, 90);
+    border-left: outer rgb(220,163,163);
+}
+
+
+AppUIPrompt > .prompt {
+    color: whitesmoke;
+    padding: 0;
+    height: auto;
+    content-align: left middle;
+    width: 4;
+    min-height: 0;
+}
+
+AppUIPrompt > TextArea {
+    width: 100%;
+    height: auto;        /* change to increase visible rows */
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: rgb(68, 71, 90);
+}
