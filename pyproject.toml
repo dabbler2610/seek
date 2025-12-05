@@ -7,14 +7,14 @@ license = { text = "MIT" }
 readme = "README.md"
 requires-python = ">=3.10,<4.0"
 dependencies = [
-    "textual (>=6.7.0,<7.0.0)",
-    "prompt-toolkit (>=3.0.52,<4.0.0)",
+    "rich (>=14.2.0,<15.0.0)",
     "typer (>=0.20.0,<0.21.0)",
-    "art (>=6.5,<7.0)",
+    "textual (>=6.7.1,<7.0.0)",
+    "rich-gradient (>=0.3.9,<0.4.0)",
 ]
 
 [tool.poetry.scripts]
-seekcli = "seekcli.main:app"
+seekcli = "seekcli.main:appcli"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
