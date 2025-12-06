@@ -15,7 +15,13 @@ ascii_banner = """
 ╚══════╝╚══════╝╚══════╝╚═╝  ╚═╝      ╚═════╝╚══════╝╚═╝
 """
 
-COMMANDS = ["/exit", "/connect", "/help", "/clear", "/theme"]
+COMMANDS = {
+    "/exit": "exit the application",
+    "/connect": "connect to an agent",
+    "/help": "show help information",
+    "/clear": "clear the screen",
+    "/theme": "change the theme",
+}
 
 
 class CompletionMenu(Static):
@@ -79,31 +85,33 @@ class CompletionMenu(Static):
 
         self.styles.display = "block"
 
-        max_visible = 3
-        total = len(self.matches)
-        start = min(max(self.selected_index - 1, 0), max(total - max_visible, 0))
-        end = min(start + max_visible, total)
-        visible_matches = self.matches[start:end]
-
         lines = []
-        for idx, cmd in enumerate(visible_matches):
-            real_idx = start + idx
-            prefix = "›" if real_idx == self.selected_index else " "
-            style = "b cyan" if real_idx == self.selected_index else "white"
-            lines.append(f"[{style}]{prefix} {cmd}[/]")
+        for idx, cmd in enumerate(self.matches):
+            is_selected = idx == self.selected_index
+            desc = COMMANDS.get(cmd, "")
 
-        if end < total:
-            lines.append("[dim]▼ more...[/]")
-        if start > 0:
-            lines.insert(0, "[dim]▲ more...[/]")
+            # Format: command + description (like Gemini CLI)
+            cmd_display = f"{cmd[1:]:<12}"  # Left-align command without /
+
+            if is_selected:
+                # Highlight selected item
+                lines.append(
+                    f"[#E1F7D5 bold]{cmd_display}[/#E1F7D5 bold] [dim]{desc}[/dim]"
+                )
+            else:
+                # Unselected items
+                lines.append(
+                    f"[#DCDCF0]{cmd_display}[/#DCDCF0] [dim #888899]{desc}[/dim #888899]"
+                )
 
         self.update("\n".join(lines))
 
 
 class AppUICommandSuggestions(Container):
-    """App Command Suggestions Area
+    """App Command Suggestions Area - Hidden overlay container for floating menu.
 
-    Displays command suggestions based on user input.
+    This container is invisible and doesn't affect layout. It only holds
+    the floating completion menu widget.
     """
 
     def compose(self) -> ComposeResult:
@@ -162,7 +170,9 @@ class AppUIPrompt(Container):
 
         if current_text.startswith("/"):
             prefix = current_text[1:].lower()
-            matches = [cmd for cmd in COMMANDS if cmd[1:].lower().startswith(prefix)]
+            matches = [
+                cmd for cmd in COMMANDS.keys() if cmd[1:].lower().startswith(prefix)
+            ]
             if matches:
                 menu.update_suggestions(matches)
             else:
