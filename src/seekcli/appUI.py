@@ -2,6 +2,7 @@ from rich_gradient import Text as gradient_text
 from textual.app import App, ComposeResult
 from textual.containers import Container
 from textual.widgets import Static, TextArea
+from textual import events
 
 from seekcli import __version__
 
@@ -15,6 +16,102 @@ ascii_banner = """
 """
 
 COMMANDS = ["/exit", "/connect", "/help", "/clear", "/theme"]
+
+
+class CompletionMenu(Static):
+    """Floating completion menu widget for command suggestions.
+
+    Displays matching commands as a floating menu that can be navigated
+    with arrow keys and selected with Tab/Enter.
+    """
+
+    def __init__(self):
+        super().__init__("", id="suggestion_box")
+        self.display = False
+        self.matches: list[str] = []
+        self.selected_index: int = 0
+
+    def update_suggestions(self, matches: list[str]) -> None:
+        """Update the suggestions menu with new matches.
+
+        Args:
+            matches: List of matching commands
+        """
+        self.matches = matches
+        self.selected_index = 0
+        self._render_menu()
+
+    def get_selected(self) -> str:
+        """Get the currently selected command.
+
+        Returns:
+            The selected command or empty string if none selected
+        """
+        if self.matches and 0 <= self.selected_index < len(self.matches):
+            return self.matches[self.selected_index]
+        return ""
+
+    def select_next(self) -> None:
+        """Move selection down."""
+        if self.matches:
+            self.selected_index = (self.selected_index + 1) % len(self.matches)
+            self._render_menu()
+
+    def select_prev(self) -> None:
+        """Move selection up."""
+        if self.matches:
+            self.selected_index = (self.selected_index - 1) % len(self.matches)
+            self._render_menu()
+
+    def hide(self) -> None:
+        """Hide the suggestion menu."""
+        self.display = False
+        self.matches = []
+        self.selected_index = 0
+        self.update("")
+
+    def _render_menu(self) -> None:
+        """Render the suggestion menu."""
+        if not self.matches:
+            self.display = False
+            self.update("")
+            return
+
+        max_visible = 3
+        total = len(self.matches)
+        start = min(max(self.selected_index - 1, 0), max(total - max_visible, 0))
+        end = min(start + max_visible, total)
+        visible_matches = self.matches[start:end]
+
+        lines = []
+        for idx, cmd in enumerate(visible_matches):
+            real_idx = start + idx
+            prefix = "›" if real_idx == self.selected_index else " "
+            style = "b cyan" if real_idx == self.selected_index else "white"
+            lines.append(f"[{style}]{prefix} {cmd}[/]")
+
+        if end < total:
+            lines.append("[dim]▼ more...[/]")
+        if start > 0:
+            lines.insert(0, "[dim]▲ more...[/]")
+
+        self.display = True
+        self.update("\n".join(lines))
+
+
+class AppUICommandSuggestions(Container):
+    """App Command Suggestions Area
+
+    Displays command suggestions based on user input.
+    """
+
+    def compose(self) -> ComposeResult:
+        """Compose the command suggestions area.
+
+        Returns:
+            ComposeResult: The composed widgets for the command suggestions area.
+        """
+        yield CompletionMenu()
 
 
 # Prompt Area
@@ -43,6 +140,67 @@ class AppUIPrompt(Container):
             id="user_intent",
         )
         yield self.user_intent_editor
+
+    def on_text_area_changed(self, event: TextArea.Changed) -> None:
+        """Handle text area changes and update the completion menu.
+
+        Args:
+            event (TextArea.Changed): The text area change event.
+        """
+        current_text = event.text_area.text.strip()
+
+        # Get reference to the completion menu
+        try:
+            menu = self.app.query_one("#suggestion_box", CompletionMenu)
+        except Exception:
+            return
+
+        if current_text.startswith("/"):
+            prefix = current_text[1:].lower()
+            matches = [cmd for cmd in COMMANDS if cmd[1:].lower().startswith(prefix)]
+            if matches:
+                menu.update_suggestions(matches)
+            else:
+                menu.hide()
+        else:
+            menu.hide()
+
+    def on_key(self, event: events.Key) -> None:
+        """Handle keyboard navigation in the completion menu.
+
+        Args:
+            event (events.Key): The key press event.
+        """
+        try:
+            menu = self.app.query_one("#suggestion_box", CompletionMenu)
+        except Exception:
+            return
+
+        if not menu.matches:
+            return
+
+        if event.key == "down":
+            menu.select_next()
+            event.prevent_default()
+            event.stop()
+            return
+        elif event.key == "up":
+            menu.select_prev()
+            event.prevent_default()
+            event.stop()
+            return
+        elif event.key in {"tab", "enter"}:
+            selected = menu.get_selected()
+            if selected:
+                self.user_intent_editor.text = f"{selected} "
+                self.user_intent_editor.cursor_location = (
+                    0,
+                    len(self.user_intent_editor.text),
+                )
+                menu.hide()
+                event.prevent_default()
+                event.stop()
+            return
 
 
 # App Info Area
@@ -131,6 +289,7 @@ class AppUI(App):
         yield AppInfo()
         yield AppMainHelp()
         yield AppUIPrompt()
+        yield AppUICommandSuggestions()
 
     def on_mount(self) -> None:
         """Set up the application on mount.
