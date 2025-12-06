@@ -85,3 +85,37 @@ AppUIPrompt #user_intent {
     border: none;
     background: $user-prompt-bg;
 }
+
+AppUICommandSuggestions #suggestion_box {
+    width: auto;
+    height: auto;
+    max-height: 12;
+    max-width: 60;
+    min-width: 30;
+    
+    /* Match textarea theme with salmon/coral border */
+    background: rgb(68, 71, 90);
+    border: solid rgb(220, 163, 163);
+    
+    /* Tight spacing */
+    padding: 0 1;
+    
+    /* Text styling */
+    text-align: left;
+    color: rgb(220, 220, 240);
+    
+    /* Prevent overflow */
+    overflow: hidden;
+}
+
+/* Invisible overlay container for floating menu - kept for backward compatibility */
+AppUICommandSuggestions {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    offset: 5 -5;
+    border: none;
+    background: transparent;
+}
