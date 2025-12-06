@@ -14,6 +14,8 @@ ascii_banner = """
 ╚══════╝╚══════╝╚══════╝╚═╝  ╚═╝      ╚═════╝╚══════╝╚═╝
 """
 
+COMMANDS = ["/exit", "/connect", "/help", "/clear", "/theme"]
+
 
 # Prompt Area
 class AppUIPrompt(Container):
@@ -109,6 +111,16 @@ class AppUI(App):
 
     # Define CSS path for styling
     CSS_PATH = "appcss/main.tcss"
+
+    BINDINGS = [("ctrl+c", "exit_app", "Exit App")]
+
+    def action_exit_app(self) -> None:
+        """Action to exit the application.
+
+        Returns:
+            None
+        """
+        self.exit()
 
     def compose(self) -> ComposeResult:
         """Compose the main application UI with its components.
