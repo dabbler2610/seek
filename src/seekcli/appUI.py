@@ -27,7 +27,7 @@ class CompletionMenu(Static):
 
     def __init__(self):
         super().__init__("", id="suggestion_box")
-        self.display = False
+        self.styles.display = "none"
         self.matches: list[str] = []
         self.selected_index: int = 0
 
@@ -65,7 +65,7 @@ class CompletionMenu(Static):
 
     def hide(self) -> None:
         """Hide the suggestion menu."""
-        self.display = False
+        self.styles.display = "none"
         self.matches = []
         self.selected_index = 0
         self.update("")
@@ -73,9 +73,11 @@ class CompletionMenu(Static):
     def _render_menu(self) -> None:
         """Render the suggestion menu."""
         if not self.matches:
-            self.display = False
+            self.styles.display = "none"
             self.update("")
             return
+
+        self.styles.display = "block"
 
         max_visible = 3
         total = len(self.matches)
@@ -95,7 +97,6 @@ class CompletionMenu(Static):
         if start > 0:
             lines.insert(0, "[dim]▲ more...[/]")
 
-        self.display = True
         self.update("\n".join(lines))
 
 
@@ -149,6 +150,10 @@ class AppUIPrompt(Container):
         """
         current_text = event.text_area.text.strip()
 
+        # Don't show suggestions if text ends with space (command already selected)
+        if event.text_area.text.endswith(" "):
+            return
+
         # Get reference to the completion menu
         try:
             menu = self.app.query_one("#suggestion_box", CompletionMenu)
@@ -192,12 +197,14 @@ class AppUIPrompt(Container):
         elif event.key in {"tab", "enter"}:
             selected = menu.get_selected()
             if selected:
+                # Hide menu first to prevent re-triggering from text change
+                menu.hide()
+                # Update text without trailing space to avoid re-matching
                 self.user_intent_editor.text = f"{selected} "
                 self.user_intent_editor.cursor_location = (
                     0,
                     len(self.user_intent_editor.text),
                 )
-                menu.hide()
                 event.prevent_default()
                 event.stop()
             return
