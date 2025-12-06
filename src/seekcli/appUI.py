@@ -51,7 +51,7 @@ class AppInfo(Container):
 
 class AppMainHelp(Container):
     def compose(self) -> ComposeResult:
-        help_content = """/help   Show Help   ctrl+x h\n/new    New Session ctrl+x n\n/agents List Agents ctrl+x a"""
+        help_content = """/help   show help   ctrl+x h\n/new    New Session ctrl+x n\n/agents List Agents ctrl+x a"""
         yield Static(help_content, id="mainhelp")
 
 
