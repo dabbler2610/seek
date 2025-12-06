@@ -85,9 +85,31 @@ class CompletionMenu(Static):
 
         self.styles.display = "block"
 
+        # Show max 4 items at a time with scrolling
+        max_visible = 4
+        total = len(self.matches)
+
+        # Calculate visible window centered on selected item
+        if total <= max_visible:
+            start = 0
+            end = total
+        else:
+            # Keep selected item visible with context
+            start = max(0, self.selected_index - 1)
+            start = min(start, total - max_visible)
+            end = min(start + max_visible, total)
+
+        visible_matches = self.matches[start:end]
+
         lines = []
-        for idx, cmd in enumerate(self.matches):
-            is_selected = idx == self.selected_index
+
+        # Show up arrow if there are items above
+        if start > 0:
+            lines.append("[dim #888899]  ▲ more...[/dim #888899]")
+
+        for idx, cmd in enumerate(visible_matches):
+            real_idx = start + idx
+            is_selected = real_idx == self.selected_index
             desc = COMMANDS.get(cmd, "")
 
             # Format: command + description (like Gemini CLI)
@@ -103,6 +125,10 @@ class CompletionMenu(Static):
                 lines.append(
                     f"[#DCDCF0]{cmd_display}[/#DCDCF0] [dim #888899]{desc}[/dim #888899]"
                 )
+
+        # Show down arrow if there are items below
+        if end < total:
+            lines.append("[dim #888899]  ▼ more...[/dim #888899]")
 
         self.update("\n".join(lines))
 

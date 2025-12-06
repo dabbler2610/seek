@@ -16,6 +16,7 @@ AppInfo {
     margin-bottom: 5;
     margin-left: 5;
     margin-right: 5;
+    margin-top: 15;
 }
 
 AppInfo #appbanner {
@@ -67,7 +68,7 @@ AppUIPrompt {
     border-left: outer rgb(220, 163, 163);
     border-right: outer rgb(220, 163, 163);
     align: center middle;
-    margin: 5 5 5 5;
+    margin: 5 5 0 5;
 }
 
 AppUIPrompt > .promptsymbol {
@@ -89,33 +90,38 @@ AppUIPrompt #user_intent {
 AppUICommandSuggestions #suggestion_box {
     width: auto;
     height: auto;
+    margin-right: 5;
+    padding: 0;
+    position: relative;
+    offset: 5 0;
     max-height: 12;
     max-width: 60;
-    min-width: 30;
+    min-width: 40;
     
     /* Match textarea theme with salmon/coral border */
     background: rgb(68, 71, 90);
     border: solid rgb(220, 163, 163);
     
     /* Tight spacing */
-    padding: 0 1;
+    padding: 0;
     
     /* Text styling */
     text-align: left;
     color: rgb(220, 220, 240);
     
     /* Prevent overflow */
-    overflow: hidden;
+    # overflow: hidden;
 }
 
 /* Invisible overlay container for floating menu - kept for backward compatibility */
-AppUICommandSuggestions {
-    width: auto;
-    height: auto;
-    margin: 0;
-    padding: 0;
-    position: relative;
-    offset: 5 -5;
-    border: none;
-    background: transparent;
-}
+# AppUICommandSuggestions {
+#     width: auto;
+#     height: 10%;
+#     margin: 0;
+#     padding: 0;
+#     position: relative;
+#     offset: 5 -5;
+#     border: white;
+#     background: transparent;
+#     align: left top;
+# }
