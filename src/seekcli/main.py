@@ -13,7 +13,7 @@ from seekcli import (
 )
 from seekcli.appUI import AppUI
 
-# main app entry point
+# typer CLI App
 appcli = typer.Typer(
     rich_markup_mode="rich",
     add_completion=False,
@@ -22,10 +22,22 @@ appcli = typer.Typer(
     help=_app_description,
 )
 
+# App UI Instance
 appUI = AppUI()
 
 
 def _app_version_callback(value: bool) -> None:
+    """Callback to display the app version.
+
+    Raises:
+        typer.Exit: Exits the application after displaying the version.
+
+    Args:
+        value (bool): Indicates if the version option was invoked.
+
+    Returns:
+        None
+    """
     if value:
         app_version_gradient_styled = gradient_ascii(
             _app_version_tag, (200, 126, 187), (236, 217, 233)
@@ -49,8 +61,20 @@ def main(
     ] = False,
     help: _HELP_OPTION = False,
 ) -> None:
+    """Main CLI Entry Point
+
+    Displays the application UI when invoked without commands.
+
+    Args:
+        version (Optional[bool]): Flag to show the app version.
+        help (_HELP_OPTION): Flag to show help information.
+
+    Returns:
+        None
+    """
     appUI.run()
 
 
+# Entry Point
 if __name__ == "__main__":
     appcli()
