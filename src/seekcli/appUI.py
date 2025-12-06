@@ -46,7 +46,7 @@ class AppInfo(Container):
         )
 
         yield Static(banner, shrink=True, id="appbanner")
-        yield Static(description, shrink=True, id="appinfo")
+        yield Static(description, shrink=True, id="appdesc")
 
 
 class AppMainHelp(Container):
