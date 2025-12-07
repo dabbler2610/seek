@@ -1,8 +1,9 @@
 from rich_gradient import Text as gradient_text
 from textual.app import App, ComposeResult
 from textual.containers import Container
-from textual.widgets import Static, TextArea
+from textual.widgets import Static, TextArea, RichLog
 from textual import events
+from textual.binding import Binding
 
 from seekcli import __version__
 
@@ -150,6 +151,40 @@ class AppUICommandSuggestions(Container):
 
 
 # Prompt Area
+class PromptTextArea(TextArea):
+    """Custom TextArea with Enter submit and Ctrl+Enter newline."""
+
+    BINDINGS = [
+        Binding(
+            "shift+down",
+            "insert_newline",
+            "Insert Newline",
+            show=False,
+            priority=True,
+        ),
+        Binding(
+            "enter",
+            "submit_userintent",
+            "Submit User Intent",
+            show=False,
+            priority=True,
+        ),
+    ]
+
+    class Submitted(TextArea.Changed):
+        """Message sent when user presses Enter to submit."""
+
+        pass
+
+    def action_submit_userintent(self) -> None:
+        """Action to submit user intent on Enter key press."""
+        self.post_message(self.Submitted(self))
+
+    def action_insert_newline(self) -> None:
+        """Action to insert newline on modifier+Enter key press."""
+        self.insert("\n")
+
+
 class AppUIPrompt(Container):
     """App User Intent Prompt Area
 
@@ -166,8 +201,8 @@ class AppUIPrompt(Container):
         # Prompt Symbol
         yield Static(content=">> ", classes="promptsymbol")
 
-        # User Intent Text Area
-        self.user_intent_editor = TextArea(
+        # User Intent Text Area - using custom PromptTextArea
+        self.user_intent_editor = PromptTextArea(
             placeholder="User Intent Here !!",
             language="plain",
             highlight_cursor_line=False,
@@ -206,6 +241,34 @@ class AppUIPrompt(Container):
         else:
             menu.hide()
 
+    def on_prompt_text_area_submitted(self, event: PromptTextArea.Submitted) -> None:
+        """Handle Enter key press from the custom TextArea.
+
+        Args:
+            event: The submitted event from PromptTextArea.
+        """
+        try:
+            menu = self.app.query_one("#suggestion_box", CompletionMenu)
+        except Exception:
+            menu = None
+
+        # If menu is showing and has selection, autocomplete it
+        if menu and menu.matches:
+            selected = menu.get_selected()
+            if selected:
+                menu.hide()
+                self.user_intent_editor.text = f"{selected} "
+                self.user_intent_editor.cursor_location = (
+                    0,
+                    len(self.user_intent_editor.text),
+                )
+                return
+
+        # No menu showing - check if text is not empty, then submit
+        text = self.user_intent_editor.text.strip()
+        if text:
+            self._submit_text()
+
     def on_key(self, event: events.Key) -> None:
         """Handle keyboard navigation in the completion menu.
 
@@ -215,9 +278,10 @@ class AppUIPrompt(Container):
         try:
             menu = self.app.query_one("#suggestion_box", CompletionMenu)
         except Exception:
-            return
+            menu = None
 
-        if not menu.matches:
+        # Menu navigation only if menu exists and has matches
+        if not menu or not menu.matches:
             return
 
         if event.key == "down":
@@ -230,7 +294,7 @@ class AppUIPrompt(Container):
             event.prevent_default()
             event.stop()
             return
-        elif event.key in {"tab", "enter"}:
+        elif event.key in "tab":
             selected = menu.get_selected()
             if selected:
                 # Hide menu first to prevent re-triggering from text change
@@ -244,6 +308,23 @@ class AppUIPrompt(Container):
                 event.prevent_default()
                 event.stop()
             return
+
+    def _submit_text(self) -> None:
+        """Submit the text from the textarea.
+
+        This method handles the submission of user input.
+        Override or extend this to process the submitted text.
+        """
+        text = self.user_intent_editor.text.strip()
+        if text:
+            # Write to debug output area
+            try:
+                debug_output = self.app.query_one("#debug_output", Static)
+                debug_output.update(f"[#E1F7D5]Submitted:[/#E1F7D5] {text}")
+            except Exception:
+                self.log(f"Submitted: {text}")
+            # Clear the textarea after submission
+            self.user_intent_editor.text = ""
 
 
 # App Info Area
@@ -313,7 +394,7 @@ class AppUI(App):
     # Define CSS path for styling
     CSS_PATH = "appcss/main.tcss"
 
-    BINDINGS = [("ctrl+c", "exit_app", "Exit App")]
+    BINDINGS = [Binding("ctrl+x", "exit_app", "Exit App", show=False, priority=True)]
 
     def action_exit_app(self) -> None:
         """Action to exit the application.
@@ -333,6 +414,8 @@ class AppUI(App):
         yield AppMainHelp()
         yield AppUIPrompt()
         yield AppUICommandSuggestions()
+        # Debug output area to show submitted text
+        yield Static("[dim]Debug output will appear here...[/dim]", id="debug_output")
 
     def on_mount(self) -> None:
         """Set up the application on mount.
