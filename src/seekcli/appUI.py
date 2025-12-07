@@ -150,7 +150,7 @@ class AppUICommandSuggestions(Container):
         yield CompletionMenu()
 
 
-class ResposeLoggingArea(Container):
+class ResponseLoggingArea(Container):
     """App Response Logging Area
 
     Displays the response logs in a scrollable area.
@@ -409,7 +409,7 @@ class AppUI(App):
         """
         yield AppInfo()
         yield AppMainHelp()
-        yield ResposeLoggingArea()
+        yield ResponseLoggingArea()
         yield AppUIPrompt()
         yield AppUICommandSuggestions()
 
@@ -424,7 +424,7 @@ class AppUI(App):
         banner_widget = self.query_one("AppInfo #appbanner", Static)
         banner_widget.border_subtitle = f"[b i tan]v{__version__}[/b i tan]"
         self.response_view = self.query_one("#response_view", VerticalScroll)
-        self.response_area = self.query_one(ResposeLoggingArea)
+        self.response_area = self.query_one(ResponseLoggingArea)
         self.app_info = self.query_one(AppInfo)
         self.app_help = self.query_one(AppMainHelp)
 
@@ -437,11 +437,14 @@ class AppUI(App):
             event (PromptTextArea.Submitted): The submission event.
         """
         prompt = event.text_area.text.strip()
+        if not prompt:
+            return
         event.text_area.text = ""
 
         # Hide AppInfo and AppMainHelp when generation starts
         self.app_info.styles.display = "none"
         self.app_help.styles.display = "none"
+        self.response_area.styles.display = "block"
 
         # Log the user intent to the response log (append to bottom)
         user_intent_widget = Static(
@@ -455,7 +458,7 @@ class AppUI(App):
         thinking_section = Static("", markup=True, classes="section-thinking")
         await self.response_view.mount(thinking_section)
 
-        thinking_header = "[bold #C87EBB]🧠 THINKING[/bold #C87EBB]\n"
+        thinking_header = "[bold #FFEFD5]🧠 THINKING[/bold #FFEFD5]\n"
         thinking_chunks = [
             "Analyzing",
             " the",
@@ -475,14 +478,14 @@ class AppUI(App):
         for chunk in thinking_chunks:
             accumulated_text += chunk
             thinking_section.update(f"{thinking_header}{accumulated_text}")
-            self.response_area.scroll_end(animate=False)
+            self.response_area.scroll_end(animate=True)
             await self._stream_delay()
 
         # Section 2: Calling tool
         tool_section = Static("", markup=True, classes="section-tool")
         await self.response_view.mount(tool_section)
 
-        tool_header = "[bold #C87EBB]⚙️ TOOL CALL[/bold #C87EBB]\n"
+        tool_header = "[bold #FFEFD5]⚙️  TOOL CALL[/bold #FFEFD5]\n"
         tool_chunks = [
             "Executing",
             " semantic_search",
@@ -503,14 +506,14 @@ class AppUI(App):
         for chunk in tool_chunks:
             accumulated_text += chunk
             tool_section.update(f"{tool_header}{accumulated_text}")
-            self.response_area.scroll_end(animate=False)
+            self.response_area.scroll_end(animate=True)
             await self._stream_delay()
 
         # Section 3: Got result
         result_section = Static("", markup=True, classes="section-result")
         await self.response_view.mount(result_section)
 
-        result_header = "[bold #C87EBB]✅ RESULT[/bold #C87EBB]\n"
+        result_header = "[bold #FFEFD5]✅ RESULT[/bold #FFEFD5]\n"
         result_chunks = [
             "Found",
             " 3",
@@ -531,14 +534,14 @@ class AppUI(App):
         for chunk in result_chunks:
             accumulated_text += chunk
             result_section.update(f"{result_header}{accumulated_text}")
-            self.response_area.scroll_end(animate=False)
+            self.response_area.scroll_end(animate=True)
             await self._stream_delay()
 
         # Section 4: Final answer
         answer_section = Static("", markup=True, classes="section-answer")
         await self.response_view.mount(answer_section)
 
-        answer_header = "[bold #C87EBB]✨ ANSWER[/bold #C87EBB]\n"
+        answer_header = "[bold #FFEFD5]✨ ANSWER[/bold #FFEFD5]\n"
         answer_chunks = [
             "Here's",
             " a",
@@ -569,7 +572,7 @@ class AppUI(App):
         for chunk in answer_chunks:
             accumulated_text += chunk
             answer_section.update(f"{answer_header}{accumulated_text}")
-            self.response_area.scroll_end(animate=False)
+            self.response_area.scroll_end(animate=True)
             await self._stream_delay()
 
     async def _stream_delay(self) -> None:

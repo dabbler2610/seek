@@ -5,6 +5,8 @@ Screen {
     layout: vertical;
     background: $screen-bg;
     align: left top;
+    width: 100%;
+    height: 100%;
 }
 
 /* Top Section - Docked to top */
@@ -57,21 +59,22 @@ AppMainHelp #mainhelp {
 }
 
 /* Streaming Response Log - CLI-like output area */
-ResposeLoggingArea {
+ResponseLoggingArea {
     width: 100%;
     min-width: 70;
-    height: auto; /* fill remaining space between help and prompt */
-    max-height: 50;
-    margin: 2 5 0 5;
+    height: 1fr; /* fill remaining space between help and prompt */
+    max-height: 70;
+    margin: 0 5 0 5;
     padding: 0;
     border: solid rgb(220, 163, 163);
     background: $screen-bg;
     overflow-y: auto; /* enable vertical scrolling when content exceeds max-height */
     scrollbar-size: 1 0; /* show vertical scrollbar */
     scrollbar-color: rgb(220, 163, 163) $screen-bg;
+    display: none; /* hidden by default, shown when response starts */
 }
 
-ResposeLoggingArea #response_view {
+ResponseLoggingArea #response_view {
     width: 100%;
     height: auto;
     background: $screen-bg;
@@ -83,15 +86,18 @@ ResposeLoggingArea #response_view {
 
 /* User prompt styling - minimal, clean */
 .user-prompt {
-    color: #FFFFFF;
+    color: #A9A9A9;
     background: $screen-bg;
-    padding: 1 0 0 0;
+    padding: 0 1 0 1;
     margin: 0;
+    border: round #FFFFFF;
+    width: auto;
+    height: auto;
 }
 
 /* LLM response styling - subtle green tint like terminal output */
 .llm-response {
-    color: #E1F7D5;
+    color: #F8F8F2;
     background: $screen-bg;
     padding: 0 0 1 0;
     margin: 0;
@@ -99,38 +105,38 @@ ResposeLoggingArea #response_view {
 
 /* Section 1: Thinking - boxed with heading */
 .section-thinking {
-    color: #E1F7D5;
+    color: #F8F8F2;
     background: $screen-bg;
     padding: 0 0 0 1;
     margin: 1 0 0 0;
-    border-left: thick #C87EBB;
+    border-left: thick #48D1CC;
 }
 
 /* Section 2: Tool calling - boxed with heading */
 .section-tool {
-    color: #E1F7D5;
+    color: #F8F8F2;
     background: $screen-bg;
     padding: 0 0 0 1;
     margin: 1 0 0 0;
-    border-left: thick #C87EBB;
+    border-left: thick #48D1CC;
 }
 
 /* Section 3: Result received - boxed with heading */
 .section-result {
-    color: #E1F7D5;
+    color: #F8F8F2;
     background: $screen-bg;
     padding: 0 0 0 1;
     margin: 1 0 0 0;
-    border-left: thick #C87EBB;
+    border-left: thick #48D1CC;
 }
 
 /* Section 4: Final answer - boxed with heading */
 .section-answer {
-    color: #E1F7D5;
+    color: #F8F8F2;
     background: $screen-bg;
     padding: 0 0 1 1;
     margin: 1 0 0 0;
-    border-left: thick #C87EBB;
+    border-left: thick #48D1CC;
 }
 
 /* Bottom Section - Docked to bottom */
@@ -168,27 +174,29 @@ AppUIPrompt #user_intent {
 AppUICommandSuggestions #suggestion_box {
     width: auto;
     height: auto;
-    margin-right: 5;
-    padding: 0;
-    position: relative;
-    offset: 5 0;
     max-height: 12;
     max-width: 60;
     min-width: 40;
+    margin-left: 5;
+    margin-bottom: 1;
+    padding: 1;
+    layer: overlay;
     
     /* Match textarea theme with salmon/coral border */
     background: rgb(68, 71, 90);
     border: solid rgb(220, 163, 163);
     
-    /* Tight spacing */
-    padding: 0;
-    
     /* Text styling */
     text-align: left;
     color: rgb(220, 220, 240);
-    
-    /* Prevent overflow */
-    # overflow: hidden;
+}
+
+AppUICommandSuggestions {
+    width: auto;
+    height: auto;
+    layer: overlay;
+    position: relative;
+    offset: 0 48;
 }
 
 /* Invisible overlay container for floating menu - kept for backward compatibility */
