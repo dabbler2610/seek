@@ -63,6 +63,7 @@ ResponseLoggingArea {
     width: 100%;
     min-width: 70;
     height: 1fr; /* fill remaining space between help and prompt */
+    min-height: 15;
     max-height: 70;
     margin: 0 5 0 5;
     padding: 0;
@@ -152,7 +153,7 @@ AppUIPrompt {
     border-left: outer rgb(220, 163, 163);
     border-right: outer rgb(220, 163, 163);
     align: center middle;
-    margin: 0 5 2 5;
+    margin: 0 5 5 5;
 }
 
 AppUIPrompt > .promptsymbol {
@@ -178,9 +179,9 @@ AppUICommandSuggestions #suggestion_box {
     max-width: 60;
     min-width: 40;
     margin-left: 5;
-    margin-bottom: 1;
+    margin-bottom: 0;
     padding: 1;
-    layer: overlay;
+    layers: overlay;
     
     /* Match textarea theme with salmon/coral border */
     background: rgb(68, 71, 90);
@@ -192,11 +193,17 @@ AppUICommandSuggestions #suggestion_box {
 }
 
 AppUICommandSuggestions {
+    dock: bottom;
     width: auto;
     height: auto;
-    layer: overlay;
-    position: relative;
-    offset: 0 48;
+    padding: 0;
+    align: left bottom;
+    # background: transparent;
+    margin-top: 0;
+    margin-bottom: 8;
+    layers: overlay;
+    # position: absolute;
+    # offset: 0 45;
 }
 
 /* Invisible overlay container for floating menu - kept for backward compatibility */

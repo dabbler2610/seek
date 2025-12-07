@@ -427,6 +427,8 @@ class AppUI(App):
         self.response_area = self.query_one(ResponseLoggingArea)
         self.app_info = self.query_one(AppInfo)
         self.app_help = self.query_one(AppMainHelp)
+        self.app_prompt = self.query_one(AppUIPrompt)
+        self.app_commands_suggestions = self.query_one(AppUICommandSuggestions)
 
     async def on_prompt_text_area_submitted(
         self, event: PromptTextArea.Submitted
@@ -445,6 +447,8 @@ class AppUI(App):
         self.app_info.styles.display = "none"
         self.app_help.styles.display = "none"
         self.response_area.styles.display = "block"
+        self.app_prompt.styles.margin = [0, 5, 2, 5]
+        self.app_commands_suggestions.styles.margin = [1, 0, 5, 0]
 
         # Log the user intent to the response log (append to bottom)
         user_intent_widget = Static(
