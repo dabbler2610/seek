@@ -60,23 +60,77 @@ AppMainHelp #mainhelp {
 ResposeLoggingArea {
     width: 100%;
     min-width: 70;
-    height: auto; /* grow with content */
-    min-height: 8;
+    height: auto; /* fill remaining space between help and prompt */
+    max-height: 50;
     margin: 2 5 0 5;
     padding: 0;
     border: solid rgb(220, 163, 163);
     background: $screen-bg;
+    overflow-y: auto; /* enable vertical scrolling when content exceeds max-height */
+    scrollbar-size: 1 0; /* show vertical scrollbar */
+    scrollbar-color: rgb(220, 163, 163) $screen-bg;
 }
 
-ResposeLoggingArea #response_log {
+ResposeLoggingArea #response_view {
     width: 100%;
     height: auto;
     background: $screen-bg;
     color: #E1F7D5;
     border: none;
-    scrollbar-color: $screen-bg $screen-bg;
-    scrollbar-size: 0 0; /* hide scrollbars */
-    overflow: auto; /* Textual requires auto/hidden/scroll; scrollbar hidden via size */
+    padding: 1 1;
+    content-align: left top;
+}
+
+/* User prompt styling - minimal, clean */
+.user-prompt {
+    color: #FFFFFF;
+    background: $screen-bg;
+    padding: 1 0 0 0;
+    margin: 0;
+}
+
+/* LLM response styling - subtle green tint like terminal output */
+.llm-response {
+    color: #E1F7D5;
+    background: $screen-bg;
+    padding: 0 0 1 0;
+    margin: 0;
+}
+
+/* Section 1: Thinking - boxed with heading */
+.section-thinking {
+    color: #E1F7D5;
+    background: $screen-bg;
+    padding: 0 0 0 1;
+    margin: 1 0 0 0;
+    border-left: thick #C87EBB;
+}
+
+/* Section 2: Tool calling - boxed with heading */
+.section-tool {
+    color: #E1F7D5;
+    background: $screen-bg;
+    padding: 0 0 0 1;
+    margin: 1 0 0 0;
+    border-left: thick #C87EBB;
+}
+
+/* Section 3: Result received - boxed with heading */
+.section-result {
+    color: #E1F7D5;
+    background: $screen-bg;
+    padding: 0 0 0 1;
+    margin: 1 0 0 0;
+    border-left: thick #C87EBB;
+}
+
+/* Section 4: Final answer - boxed with heading */
+.section-answer {
+    color: #E1F7D5;
+    background: $screen-bg;
+    padding: 0 0 1 1;
+    margin: 1 0 0 0;
+    border-left: thick #C87EBB;
 }
 
 /* Bottom Section - Docked to bottom */

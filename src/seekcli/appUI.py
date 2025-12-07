@@ -1,7 +1,7 @@
 from rich_gradient import Text as gradient_text
 from textual.app import App, ComposeResult
-from textual.containers import Container
-from textual.widgets import Static, TextArea, RichLog
+from textual.containers import Container, VerticalScroll
+from textual.widgets import Static, TextArea
 from textual import events
 from textual.binding import Binding
 
@@ -162,7 +162,7 @@ class ResposeLoggingArea(Container):
         Returns:
             ComposeResult: The composed widgets for the response logging area.
         """
-        yield RichLog(highlight=True, markup=True, id="response_log")
+        yield VerticalScroll(id="response_view")
 
 
 # Prompt Area
@@ -423,11 +423,10 @@ class AppUI(App):
         # Set the version in the banner subtitle
         banner_widget = self.query_one("AppInfo #appbanner", Static)
         banner_widget.border_subtitle = f"[b i tan]v{__version__}[/b i tan]"
-        self.response_log = self.query_one("#response_log", RichLog)
-        # Enable auto-scroll inside the log so it stays at the bottom
-        self.response_log.auto_scroll = True
-        # Ensure initial viewport starts with the prompt in view
-        self.call_after_refresh(self._scroll_prompt_into_view_sync)
+        self.response_view = self.query_one("#response_view", VerticalScroll)
+        self.response_area = self.query_one(ResposeLoggingArea)
+        self.app_info = self.query_one(AppInfo)
+        self.app_help = self.query_one(AppMainHelp)
 
     async def on_prompt_text_area_submitted(
         self, event: PromptTextArea.Submitted
@@ -440,32 +439,138 @@ class AppUI(App):
         prompt = event.text_area.text.strip()
         event.text_area.text = ""
 
-        # Log the user intent to the response log
-        self.response_log.write(
-            f"[#A6E3A1]User Intent:[/#A6E3A1] {prompt}", scroll_end=True
-        )
-        await self._ensure_overflow_scroll()
+        # Hide AppInfo and AppMainHelp when generation starts
+        self.app_info.styles.display = "none"
+        self.app_help.styles.display = "none"
 
-        # Stream response with smooth LLM-like generation (word by word, no intermediate scroll)
-        response_chunks = [
-            "Thinking",
+        # Log the user intent to the response log (append to bottom)
+        user_intent_widget = Static(
+            f"[bold #FFFFFF]>[/bold #FFFFFF] {prompt}",
+            markup=True,
+            classes="user-prompt",
+        )
+        await self.response_view.mount(user_intent_widget)
+
+        # Section 1: Thinking
+        thinking_section = Static("", markup=True, classes="section-thinking")
+        await self.response_view.mount(thinking_section)
+
+        thinking_header = "[bold #C87EBB]🧠 THINKING[/bold #C87EBB]\n"
+        thinking_chunks = [
+            "Analyzing",
+            " the",
+            " user's",
+            " request",
             "...",
-            " calling",
-            " tool",
-            "...",
-            " got",
-            " result",
-            "!",
-            " final",
-            " answer",
+            " breaking",
+            " down",
+            " requirements",
+            " and",
+            " planning",
+            " the",
+            " approach",
+            ".",
         ]
-        for chunk in response_chunks:
-            self.response_log.write(f"[#89B4FA]{chunk}[/#89B4FA]", scroll_end=False)
-            await self._nudge_scroll()
+        accumulated_text = ""
+        for chunk in thinking_chunks:
+            accumulated_text += chunk
+            thinking_section.update(f"{thinking_header}{accumulated_text}")
+            self.response_area.scroll_end(animate=False)
             await self._stream_delay()
 
-        # Single smooth scroll at the end after all chunks are written
-        await self._scroll_prompt_into_view()
+        # Section 2: Calling tool
+        tool_section = Static("", markup=True, classes="section-tool")
+        await self.response_view.mount(tool_section)
+
+        tool_header = "[bold #C87EBB]⚙️ TOOL CALL[/bold #C87EBB]\n"
+        tool_chunks = [
+            "Executing",
+            " semantic_search",
+            " with",
+            " query:",
+            " 'find",
+            " reverse",
+            " string",
+            " function'",
+            "...",
+            " gathering",
+            " relevant",
+            " code",
+            " snippets",
+            ".",
+        ]
+        accumulated_text = ""
+        for chunk in tool_chunks:
+            accumulated_text += chunk
+            tool_section.update(f"{tool_header}{accumulated_text}")
+            self.response_area.scroll_end(animate=False)
+            await self._stream_delay()
+
+        # Section 3: Got result
+        result_section = Static("", markup=True, classes="section-result")
+        await self.response_view.mount(result_section)
+
+        result_header = "[bold #C87EBB]✅ RESULT[/bold #C87EBB]\n"
+        result_chunks = [
+            "Found",
+            " 3",
+            " relevant",
+            " matches",
+            " in",
+            " workspace",
+            "!",
+            " Located",
+            " string",
+            " manipulation",
+            " utilities",
+            " in",
+            " src/utils/helpers.py",
+            ".",
+        ]
+        accumulated_text = ""
+        for chunk in result_chunks:
+            accumulated_text += chunk
+            result_section.update(f"{result_header}{accumulated_text}")
+            self.response_area.scroll_end(animate=False)
+            await self._stream_delay()
+
+        # Section 4: Final answer
+        answer_section = Static("", markup=True, classes="section-answer")
+        await self.response_view.mount(answer_section)
+
+        answer_header = "[bold #C87EBB]✨ ANSWER[/bold #C87EBB]\n"
+        answer_chunks = [
+            "Here's",
+            " a",
+            " simple",
+            " Python",
+            " function",
+            " to",
+            " reverse",
+            " a",
+            " string:",
+            " def",
+            " reverse_string(s):",
+            " return",
+            " s[::-1]",
+            ".",
+            " This",
+            " uses",
+            " Python's",
+            " slice",
+            " notation",
+            " for",
+            " efficient",
+            " string",
+            " reversal",
+            ".",
+        ]
+        accumulated_text = ""
+        for chunk in answer_chunks:
+            accumulated_text += chunk
+            answer_section.update(f"{answer_header}{accumulated_text}")
+            self.response_area.scroll_end(animate=False)
+            await self._stream_delay()
 
     async def _stream_delay(self) -> None:
         """Simulate streaming delay for smooth LLM-like generation.
@@ -476,40 +581,19 @@ class AppUI(App):
 
         await asyncio.sleep(0.06)  # 50ms delay between words for smooth flow
 
+    async def _append_response(self, text: str, animate: bool = True) -> None:
+        """Append a line to the response stack and scroll to it."""
+        try:
+            await self.response_view.mount(Static(text, markup=True))
+            # Auto-scroll the response view to show latest content
+            self.response_area.scroll_end(animate=animate)
+        except Exception:
+            return
+
     async def _nudge_scroll(self) -> None:
         """Animate a tiny scroll so new lines feel live."""
         try:
-            await self._ensure_overflow_scroll()
+            # Smooth scroll the response view to latest content
+            self.response_area.scroll_end(animate=True)
         except Exception:
             return
-
-    async def _ensure_overflow_scroll(self) -> None:
-        """Scroll immediately once the log overflows the prompt area."""
-        prompt = self.query_one(AppUIPrompt)
-
-        def _scroll_if_overflow() -> None:
-            try:
-                log = self.response_log
-                # Only animate when content exceeds visible height
-                if log.virtual_size.height > log.size.height:
-                    log.scroll_end(animate=True)
-                    self.screen.scroll_to_widget(prompt, animate=True, top=False)
-            except Exception:
-                return
-
-        self.call_after_refresh(_scroll_if_overflow)
-
-    async def _scroll_prompt_into_view(self) -> None:
-        """Ensure the prompt stays in view when content grows."""
-        try:
-            # Defer to next refresh so layout is up-to-date, then scroll prompt into view
-            self.call_after_refresh(self._scroll_prompt_into_view_sync)
-        except Exception:
-            return
-
-    def _scroll_prompt_into_view_sync(self) -> None:
-        """Sync helper to scroll screen so prompt is visible."""
-        prompt = self.query_one(AppUIPrompt)
-        # First, push the screen viewport to the end, then align the prompt near the bottom
-        self.screen.scroll_end(animate=True)
-        self.screen.scroll_to_widget(prompt, animate=True, top=False)
