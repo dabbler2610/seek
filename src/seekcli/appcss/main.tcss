@@ -4,7 +4,7 @@ $user-prompt-bg: rgb(68, 71, 90);
 Screen {
     layout: vertical;
     background: $screen-bg;
-    align: center middle;
+    align: left top;
 }
 
 /* Top Section - Docked to top */
@@ -56,8 +56,32 @@ AppMainHelp #mainhelp {
     padding: 2 4;
 }
 
+/* Streaming Response Log - CLI-like output area */
+ResposeLoggingArea {
+    width: 100%;
+    min-width: 70;
+    height: auto; /* grow with content */
+    min-height: 8;
+    margin: 2 5 0 5;
+    padding: 0;
+    border: solid rgb(220, 163, 163);
+    background: $screen-bg;
+}
+
+ResposeLoggingArea #response_log {
+    width: 100%;
+    height: auto;
+    background: $screen-bg;
+    color: #E1F7D5;
+    border: none;
+    scrollbar-color: $screen-bg $screen-bg;
+    scrollbar-size: 0 0; /* hide scrollbars */
+    overflow: auto; /* Textual requires auto/hidden/scroll; scrollbar hidden via size */
+}
+
 /* Bottom Section - Docked to bottom */
 AppUIPrompt {
+    dock: bottom;
     layout: grid;
     grid-size: 2;
     grid-columns: auto 1fr;
@@ -68,7 +92,7 @@ AppUIPrompt {
     border-left: outer rgb(220, 163, 163);
     border-right: outer rgb(220, 163, 163);
     align: center middle;
-    margin: 10 5 0 5;
+    margin: 0 5 2 5;
 }
 
 AppUIPrompt > .promptsymbol {
@@ -127,13 +151,13 @@ AppUICommandSuggestions #suggestion_box {
 # }
 
 /* Debug output area */
-#debug_output {
-    width: 100%;
-    height: auto;
-    padding: 1 2;
-    margin: 1 5;
-    background: rgb(50, 52, 64);
-    color: #DCDCF0;
-    text-align: left;
-    display: none;
-}
+# #debug_output {
+#     width: 100%;
+#     height: auto;
+#     padding: 1 2;
+#     margin: 1 5;
+#     background: rgb(50, 52, 64);
+#     color: #DCDCF0;
+#     text-align: left;
+#     display: none;
+# }

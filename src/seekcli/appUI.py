@@ -150,6 +150,21 @@ class AppUICommandSuggestions(Container):
         yield CompletionMenu()
 
 
+class ResposeLoggingArea(Container):
+    """App Response Logging Area
+
+    Displays the response logs in a scrollable area.
+    """
+
+    def compose(self) -> ComposeResult:
+        """Compose the response logging area.
+
+        Returns:
+            ComposeResult: The composed widgets for the response logging area.
+        """
+        yield RichLog(highlight=True, markup=True, id="response_log")
+
+
 # Prompt Area
 class PromptTextArea(TextArea):
     """Custom TextArea with Enter submit and Ctrl+Enter newline."""
@@ -252,7 +267,7 @@ class AppUIPrompt(Container):
         except Exception:
             menu = None
 
-        # If menu is showing and has selection, autocomplete it
+        # If menu is showing and has selection, autocomplete it (stop event)
         if menu and menu.matches:
             selected = menu.get_selected()
             if selected:
@@ -262,12 +277,11 @@ class AppUIPrompt(Container):
                     0,
                     len(self.user_intent_editor.text),
                 )
+                event.stop()  # Stop here - don't bubble for autocomplete
                 return
 
-        # No menu showing - check if text is not empty, then submit
-        text = self.user_intent_editor.text.strip()
-        if text:
-            self._submit_text()
+        # Let event bubble to App for actual submission
+        # App.on_prompt_text_area_submitted will handle it
 
     def on_key(self, event: events.Key) -> None:
         """Handle keyboard navigation in the completion menu.
@@ -308,23 +322,6 @@ class AppUIPrompt(Container):
                 event.prevent_default()
                 event.stop()
             return
-
-    def _submit_text(self) -> None:
-        """Submit the text from the textarea.
-
-        This method handles the submission of user input.
-        Override or extend this to process the submitted text.
-        """
-        text = self.user_intent_editor.text.strip()
-        if text:
-            # Write to debug output area
-            try:
-                debug_output = self.app.query_one("#debug_output", Static)
-                debug_output.update(f"[#E1F7D5]Submitted:[/#E1F7D5] {text}")
-            except Exception:
-                self.log(f"Submitted: {text}")
-            # Clear the textarea after submission
-            self.user_intent_editor.text = ""
 
 
 # App Info Area
@@ -412,10 +409,9 @@ class AppUI(App):
         """
         yield AppInfo()
         yield AppMainHelp()
+        yield ResposeLoggingArea()
         yield AppUIPrompt()
         yield AppUICommandSuggestions()
-        # Debug output area to show submitted text
-        yield Static("[dim]Debug output will appear here...[/dim]", id="debug_output")
 
     def on_mount(self) -> None:
         """Set up the application on mount.
@@ -427,3 +423,93 @@ class AppUI(App):
         # Set the version in the banner subtitle
         banner_widget = self.query_one("AppInfo #appbanner", Static)
         banner_widget.border_subtitle = f"[b i tan]v{__version__}[/b i tan]"
+        self.response_log = self.query_one("#response_log", RichLog)
+        # Enable auto-scroll inside the log so it stays at the bottom
+        self.response_log.auto_scroll = True
+        # Ensure initial viewport starts with the prompt in view
+        self.call_after_refresh(self._scroll_prompt_into_view_sync)
+
+    async def on_prompt_text_area_submitted(
+        self, event: PromptTextArea.Submitted
+    ) -> None:
+        """Handle user intent submission from the prompt area.
+
+        Args:
+            event (PromptTextArea.Submitted): The submission event.
+        """
+        prompt = event.text_area.text.strip()
+        event.text_area.text = ""
+
+        # Log the user intent to the response log
+        self.response_log.write(
+            f"[#A6E3A1]User Intent:[/#A6E3A1] {prompt}", scroll_end=True
+        )
+        await self._ensure_overflow_scroll()
+
+        # Stream response with smooth LLM-like generation (word by word, no intermediate scroll)
+        response_chunks = [
+            "Thinking",
+            "...",
+            " calling",
+            " tool",
+            "...",
+            " got",
+            " result",
+            "!",
+            " final",
+            " answer",
+        ]
+        for chunk in response_chunks:
+            self.response_log.write(f"[#89B4FA]{chunk}[/#89B4FA]", scroll_end=False)
+            await self._nudge_scroll()
+            await self._stream_delay()
+
+        # Single smooth scroll at the end after all chunks are written
+        await self._scroll_prompt_into_view()
+
+    async def _stream_delay(self) -> None:
+        """Simulate streaming delay for smooth LLM-like generation.
+
+        Provides a small delay between words to create a natural typing effect.
+        """
+        import asyncio
+
+        await asyncio.sleep(0.06)  # 50ms delay between words for smooth flow
+
+    async def _nudge_scroll(self) -> None:
+        """Animate a tiny scroll so new lines feel live."""
+        try:
+            await self._ensure_overflow_scroll()
+        except Exception:
+            return
+
+    async def _ensure_overflow_scroll(self) -> None:
+        """Scroll immediately once the log overflows the prompt area."""
+        prompt = self.query_one(AppUIPrompt)
+
+        def _scroll_if_overflow() -> None:
+            try:
+                log = self.response_log
+                # Only animate when content exceeds visible height
+                if log.virtual_size.height > log.size.height:
+                    log.scroll_end(animate=True)
+                    self.screen.scroll_to_widget(prompt, animate=True, top=False)
+            except Exception:
+                return
+
+        self.call_after_refresh(_scroll_if_overflow)
+
+    async def _scroll_prompt_into_view(self) -> None:
+        """Ensure the prompt stays in view when content grows."""
+        try:
+            # Defer to next refresh so layout is up-to-date, then scroll prompt into view
+            self.call_after_refresh(self._scroll_prompt_into_view_sync)
+        except Exception:
+            return
+
+    def _scroll_prompt_into_view_sync(self) -> None:
+        """Sync helper to scroll screen so prompt is visible."""
+        prompt = self.query_one(AppUIPrompt)
+        # First, push the screen viewport to the end, then align the prompt near the bottom
+        self.screen.scroll_end(animate=True)
+        self.screen.scroll_to_widget(prompt, animate=True, top=False)
