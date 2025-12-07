@@ -19,3 +19,8 @@ seekcli = "seekcli.main:appcli"
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "textual-dev (>=1.8.0,<2.0.0)"
+]
