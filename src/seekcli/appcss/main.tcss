@@ -68,7 +68,7 @@ AppUIPrompt {
     border-left: outer rgb(220, 163, 163);
     border-right: outer rgb(220, 163, 163);
     align: center middle;
-    margin: 5 5 0 5;
+    margin: 10 5 0 5;
 }
 
 AppUIPrompt > .promptsymbol {
@@ -125,3 +125,15 @@ AppUICommandSuggestions #suggestion_box {
 #     background: transparent;
 #     align: left top;
 # }
+
+/* Debug output area */
+#debug_output {
+    width: 100%;
+    height: auto;
+    padding: 1 2;
+    margin: 1 5;
+    background: rgb(50, 52, 64);
+    color: #DCDCF0;
+    text-align: left;
+    display: none;
+}
