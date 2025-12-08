@@ -64,11 +64,19 @@ class OpenAPITestGeneratorAgent(BaseAgent):
         # Extract parameters
         import json
 
+        # Check if spec is inline in the prompt (YAML/JSON content)
+        has_inline_spec = (
+            "openapi:" in user_input.lower()
+            or "swagger:" in user_input.lower()
+            or ('"openapi"' in user_input and '"paths"' in user_input)
+        )
+
         extract_prompt = f"""Extract parameters from this OpenAPI test request:
 "{user_input}"
 
 Provide JSON with:
-- spec_file_path: Path to OpenAPI spec file
+- spec_file_path: Path to OpenAPI spec file (null if spec is inline in prompt)
+- has_inline_spec: true if the OpenAPI spec content is in the prompt itself
 - output_file_path: Path to save generated tests (null for default)
 - execute_tests: true if should run tests after generation
 
@@ -92,20 +100,81 @@ Response:"""
 
             params = json.loads(param_json.strip())
             spec_file = params.get("spec_file_path")
+            inline_spec = params.get("has_inline_spec", False) or has_inline_spec
 
-            if not spec_file:
+            # If no file path and no inline spec detected, show error
+            if not spec_file and not inline_spec:
                 yield StreamChunk(
-                    content="Please specify an OpenAPI spec file path.",
+                    content="Please specify an OpenAPI spec file path or include the spec in your prompt.",
                     chunk_type="error",
                     is_final=True,
                 )
                 return
 
+            # Handle inline spec
+            if inline_spec and not spec_file:
+                yield StreamChunk(
+                    content="Extracting inline OpenAPI spec from prompt...",
+                    chunk_type="thinking",
+                )
+
+                # Extract YAML/JSON spec from user input
+                spec_content = ""
+
+                # Try to extract from code blocks first
+                if "```" in user_input:
+                    parts = user_input.split("```")
+                    for i, part in enumerate(parts):
+                        if i % 2 == 1:  # Inside code block
+                            # Remove language identifier if present
+                            lines = part.strip().split("\n")
+                            if lines[0].lower() in ["yaml", "yml", "json", "openapi"]:
+                                spec_content = "\n".join(lines[1:])
+                            else:
+                                spec_content = part.strip()
+                            break
+
+                # If no code block, try to find spec by looking for openapi: or swagger:
+                if not spec_content:
+                    lines = user_input.split("\n")
+                    spec_start = -1
+                    for i, line in enumerate(lines):
+                        if line.strip().startswith(
+                            "openapi:"
+                        ) or line.strip().startswith("swagger:"):
+                            spec_start = i
+                            break
+
+                    if spec_start >= 0:
+                        spec_content = "\n".join(lines[spec_start:])
+
+                if not spec_content:
+                    yield StreamChunk(
+                        content="Could not extract OpenAPI spec from prompt. Please wrap it in code blocks or provide a file path.",
+                        chunk_type="error",
+                        is_final=True,
+                    )
+                    return
+
+                # Save spec to temp file for parsing
+                import tempfile
+
+                with tempfile.NamedTemporaryFile(
+                    mode="w", suffix=".yaml", delete=False
+                ) as tmp_file:
+                    tmp_file.write(spec_content)
+                    spec_file = tmp_file.name
+
+                yield StreamChunk(
+                    content="Spec extracted and saved to temporary file",
+                    chunk_type="tool_result",
+                )
+
             # Parse OpenAPI spec
             yield StreamChunk(
-                content=f"Parsing OpenAPI spec: {spec_file}",
+                content="Parsing OpenAPI spec...",
                 chunk_type="tool_call",
-                metadata={"tool": "openapi_parser", "file": spec_file},
+                metadata={"tool": "openapi_parser"},
             )
 
             parse_result = await self.openapi_parser.execute(
@@ -180,60 +249,16 @@ Generate complete, runnable Python code:"""
                 if len(code_parts) > 1:
                     generated_code = code_parts[1].split("```")[0].strip()
 
-            # Save to file
-            output_file = params.get("output_file_path") or "test_api_generated.py"
-
+            # Yield special chunk for save prompt with metadata
             yield StreamChunk(
-                content=f"\n\nSaving tests to: {output_file}",
-                chunk_type="thinking",
+                content="\n\n💾 Tests generated successfully!",
+                chunk_type="save_prompt",
+                metadata={
+                    "content": generated_code,
+                    "default_filename": "test_api_generated.py",
+                },
+                is_final=True,
             )
-
-            save_result = await self.file_ops.execute(
-                operation="write", file_path=output_file, content=generated_code
-            )
-
-            if save_result.success:
-                yield StreamChunk(
-                    content=f"\n✅ Tests saved to {output_file}",
-                    chunk_type="text",
-                )
-
-                # Execute tests if requested
-                if params.get("execute_tests"):
-                    yield StreamChunk(
-                        content="\n\nExecuting tests in sandbox...",
-                        chunk_type="tool_call",
-                        metadata={"tool": "code_executor"},
-                    )
-
-                    exec_result = await self.code_executor.execute(
-                        code=generated_code, language="python"
-                    )
-
-                    if exec_result.success:
-                        yield StreamChunk(
-                            content=f"\n\n📊 Test Results:\n{exec_result.output}",
-                            chunk_type="tool_result",
-                            is_final=True,
-                        )
-                    else:
-                        yield StreamChunk(
-                            content=f"\n\n⚠️ Test execution failed:\n{exec_result.error}",
-                            chunk_type="error",
-                            is_final=True,
-                        )
-                else:
-                    yield StreamChunk(
-                        content="",
-                        chunk_type="text",
-                        is_final=True,
-                    )
-            else:
-                yield StreamChunk(
-                    content=f"Failed to save tests: {save_result.error}",
-                    chunk_type="error",
-                    is_final=True,
-                )
 
         except json.JSONDecodeError:
             yield StreamChunk(
