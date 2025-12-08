@@ -448,7 +448,7 @@ class AppUI(App):
         self.app_help.styles.display = "none"
         self.response_area.styles.display = "block"
         self.app_prompt.styles.margin = [0, 5, 2, 5]
-        self.app_commands_suggestions.styles.margin = [1, 0, 5, 0]
+        # self.app_commands_suggestions.styles.margin = [1, 0, 5, 0]
 
         # Log the user intent to the response log (append to bottom)
         user_intent_widget = Static(

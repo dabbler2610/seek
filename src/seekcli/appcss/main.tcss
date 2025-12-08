@@ -15,10 +15,7 @@ AppInfo {
     height: auto;
     align: center middle;
     background: $screen-bg;
-    margin-bottom: 5;
-    margin-left: 5;
-    margin-right: 5;
-    margin-top: 15;
+    margin: 2 5 2 5;
 }
 
 AppInfo #appbanner {
@@ -26,7 +23,7 @@ AppInfo #appbanner {
     min-width: 70;
     height: auto;
     text-align: center;
-    border: white;
+    border: round white;
 }
 
 AppInfo #appdesc {
@@ -34,8 +31,8 @@ AppInfo #appdesc {
     min-width: 70;
     height: auto;
     text-align: center;
-    padding-top: 0;
-    margin: 0 10 0 10;
+    padding: 0;
+    margin: 0;
 }
 
 /* Middle Section - Fills remaining space */
@@ -45,34 +42,31 @@ AppMainHelp {
     min-width: 70;
     align: center middle;
     background: $screen-bg;
-    margin-bottom: 5;
-    margin-left: 5;
-    margin-right: 5;
+    margin: 0 5 2 5;
 }
 
 AppMainHelp #mainhelp {
     width: auto;
     height: auto;
-    text-align: center;
-    border: white;
+    text-align: left;
+    border: round white;
     padding: 2 4;
 }
 
 /* Streaming Response Log - CLI-like output area */
 ResponseLoggingArea {
+    display: none;
     width: 100%;
-    min-width: 70;
-    height: 1fr; /* fill remaining space between help and prompt */
-    min-height: 15;
-    max-height: 70;
-    margin: 0 5 0 5;
+    height: auto;
+    min-height: 10;
+    max-height: 80vh;
+    margin: 0 5 2 5;
     padding: 0;
-    border: solid rgb(220, 163, 163);
+    border: round white;
     background: $screen-bg;
-    overflow-y: auto; /* enable vertical scrolling when content exceeds max-height */
-    scrollbar-size: 1 0; /* show vertical scrollbar */
+    overflow-y: auto;
+    scrollbar-size: 1 0;
     scrollbar-color: rgb(220, 163, 163) $screen-bg;
-    display: none; /* hidden by default, shown when response starts */
 }
 
 ResponseLoggingArea #response_view {
@@ -156,7 +150,7 @@ AppUIPrompt {
     margin: 0 5 5 5;
 }
 
-AppUIPrompt > .promptsymbol {
+AppUIPrompt>.promptsymbol {
     color: #E1F7D5;
     padding: 1;
     height: auto;
@@ -167,9 +161,11 @@ AppUIPrompt #user_intent {
     color: whitesmoke;
     width: 100%;
     height: auto;
+    # max-height: 3;
     padding: 1;
     border: none;
     background: $user-prompt-bg;
+    scrollbar-size: 0 0;
 }
 
 AppUICommandSuggestions #suggestion_box {
@@ -178,15 +174,16 @@ AppUICommandSuggestions #suggestion_box {
     max-height: 12;
     max-width: 60;
     min-width: 40;
-    margin-left: 5;
-    margin-bottom: 0;
-    padding: 1;
-    layers: overlay;
-    
+    # margin-left: 5;
+    # margin-bottom: 10;
+    margin: 0;
+    padding: 0;
+    # layers: overlay;
+
     /* Match textarea theme with salmon/coral border */
-    background: rgb(68, 71, 90);
-    border: solid rgb(220, 163, 163);
-    
+    background: transparent;
+    border: round rgb(220, 163, 163);
+
     /* Text styling */
     text-align: left;
     color: rgb(220, 220, 240);
@@ -199,9 +196,10 @@ AppUICommandSuggestions {
     padding: 0;
     align: left bottom;
     # background: transparent;
-    margin-top: 0;
-    margin-bottom: 8;
-    layers: overlay;
+    margin: 0;
+    # margin-bottom: 8;
+    # layers: overlay;
+    overflow: hidden;
     # position: absolute;
     # offset: 0 45;
 }
