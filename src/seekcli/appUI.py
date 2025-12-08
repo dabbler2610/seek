@@ -1,7 +1,8 @@
 from rich_gradient import Text as gradient_text
+from rich.markup import escape
 from textual.app import App, ComposeResult
-from textual.containers import Container, VerticalScroll
-from textual.widgets import Static, TextArea, OptionList
+from textual.containers import Container, VerticalScroll, Horizontal
+from textual.widgets import Static, TextArea, OptionList, DirectoryTree, Input, Button
 from textual.widgets.option_list import Option
 from textual import events
 from textual.binding import Binding
@@ -27,6 +28,15 @@ COMMANDS = {
     "/help": "show help information",
     "/clear": "clear the screen",
 }
+
+
+class AllFilesDirectoryTree(DirectoryTree):
+    """DirectoryTree that shows all files including hidden ones."""
+
+    def filter_paths(self, paths):
+        """Override filter to show all files and directories."""
+        # Return all paths without filtering
+        return paths
 
 
 class CompletionMenu(Static):
@@ -138,6 +148,63 @@ class CompletionMenu(Static):
         self.update("\n".join(lines))
 
 
+class FilePickerModal(Container):
+    """File picker modal that appears when @ is typed."""
+
+    def compose(self) -> ComposeResult:
+        """Compose the file picker modal.
+
+        Returns:
+            ComposeResult: The composed widgets for the file picker modal.
+        """
+        yield Static(
+            "[bold #FFEFD5]📁 Select File[/bold #FFEFD5]\n"
+            "[#E1F7D5]Navigate: ↑↓ | Select: Enter | Cancel: Esc[/#E1F7D5]\n"
+            "[dim #A9A9A9]Tip: Type @ after a space to trigger file picker[/dim #A9A9A9]",
+            id="file_picker_header",
+        )
+        # Use custom tree that shows all files
+        yield AllFilesDirectoryTree("./", id="file_tree")
+
+
+class FileSaveModal(Container):
+    """File save modal for saving generated content."""
+
+    def __init__(self, content: str, default_filename: str = "output.py"):
+        """Initialize the file save modal.
+
+        Args:
+            content: The content to be saved
+            default_filename: Default filename to suggest
+        """
+        super().__init__()
+        self.content_to_save = content
+        self.default_filename = default_filename
+
+    def compose(self) -> ComposeResult:
+        """Compose the file save modal.
+
+        Returns:
+            ComposeResult: The composed widgets for the file save modal.
+        """
+        yield Static(
+            "[bold #FFEFD5]💾 Save Generated Tests[/bold #FFEFD5]\n"
+            "[#E1F7D5]Choose location and confirm to save[/#E1F7D5]",
+            id="file_save_header",
+        )
+        yield AllFilesDirectoryTree("./", id="save_file_tree")
+        yield Input(
+            placeholder="Enter filename (e.g., test_api.py)",
+            value=self.default_filename,
+            id="save_filename_input",
+        )
+        yield Horizontal(
+            Button("Save", variant="success", id="save_confirm_btn"),
+            Button("Cancel", variant="error", id="save_cancel_btn"),
+            id="save_buttons",
+        )
+
+
 class AppUICommandSuggestions(Container):
     """App Command Suggestions Area - Hidden overlay container for floating menu.
 
@@ -236,10 +303,47 @@ class AppUIPrompt(Container):
         Args:
             event (TextArea.Changed): The text area change event.
         """
-        current_text = event.text_area.text.strip()
+        current_text = event.text_area.text
+        current_text_stripped = current_text.strip()
+
+        # Check for @ symbol to trigger file picker with smart detection
+        # Only trigger if @ is used in a file context, not in emails/passwords
+        if "@" in current_text and not current_text.endswith(" "):
+            # Don't show if already active
+            if hasattr(self.app, "file_picker_active") and self.app.file_picker_active:
+                return
+
+            # Find the position of the last @
+            at_pos = current_text.rfind("@")
+
+            # Check if @ is in a file context
+            is_file_context = False
+
+            # Look at the character before @ (if exists)
+            if at_pos > 0:
+                char_before = current_text[at_pos - 1]
+                # @ is in file context if preceded by space or start of line
+                if char_before in (" ", "\n", "\t"):
+                    is_file_context = True
+            else:
+                # @ at the start is considered file context
+                is_file_context = True
+
+            # Additional check: if @ is preceded by word characters (no space),
+            # it's likely part of email/password, not a file picker trigger
+            if at_pos > 0 and current_text[at_pos - 1].isalnum():
+                is_file_context = False
+
+            # Show file picker only if in file context
+            if is_file_context:
+                try:
+                    self.app.show_file_picker()
+                except Exception:
+                    pass
+                return
 
         # Don't show suggestions if text ends with space (command already selected)
-        if event.text_area.text.endswith(" "):
+        if current_text.endswith(" "):
             return
 
         # Get reference to the completion menu
@@ -248,8 +352,8 @@ class AppUIPrompt(Container):
         except Exception:
             return
 
-        if current_text.startswith("/"):
-            prefix = current_text[1:].lower()
+        if current_text_stripped.startswith("/"):
+            prefix = current_text_stripped[1:].lower()
             matches = [
                 cmd for cmd in COMMANDS.keys() if cmd[1:].lower().startswith(prefix)
             ]
@@ -417,6 +521,14 @@ class AppUI(App):
         yield AppUIPrompt()
         yield AppUICommandSuggestions()
 
+        # File picker modal (initially hidden)
+        file_picker = FilePickerModal(id="file_picker_modal")
+        file_picker.styles.display = "none"
+        yield file_picker
+
+        # File save modal (initially hidden, will be created dynamically)
+        # Placeholder for dynamic mounting
+
     def on_mount(self) -> None:
         """Set up the application on mount.
 
@@ -443,6 +555,212 @@ class AppUI(App):
         # Selected agent for manual routing (None = auto-routing)
         self.selected_agent = None
 
+        # File picker state
+        self.file_picker_modal = self.query_one("#file_picker_modal", FilePickerModal)
+        self.file_picker_active = False
+
+        # File save state
+        self.pending_save_content: str | None = None
+
+    def show_file_picker(self) -> None:
+        """Show the file picker modal."""
+        if not self.file_picker_active:
+            self.file_picker_modal.styles.display = "block"
+            self.file_picker_active = True
+            # Focus the directory tree
+            try:
+                tree = self.query_one("#file_tree", DirectoryTree)
+                tree.focus()
+            except Exception:
+                pass
+
+    def hide_file_picker(self) -> None:
+        """Hide the file picker modal."""
+        if self.file_picker_active:
+            self.file_picker_modal.styles.display = "none"
+            self.file_picker_active = False
+            # Return focus to prompt
+            try:
+                prompt_area = self.query_one(AppUIPrompt)
+                prompt_area.user_intent_editor.focus()
+            except Exception:
+                pass
+
+    async def _show_file_save_modal(self, content: str, default_filename: str) -> None:
+        """Show the file save modal.
+
+        Args:
+            content: Content to be saved
+            default_filename: Default filename to suggest
+        """
+        # Create and mount the modal dynamically
+        self.pending_save_content = content
+        file_save_modal = FileSaveModal(
+            content=content, default_filename=default_filename
+        )
+        file_save_modal.add_class("file_save_modal_instance")
+        await self.mount(file_save_modal)
+
+        # Focus the filename input
+        try:
+            filename_input = self.query_one("#save_filename_input", Input)
+            filename_input.focus()
+        except Exception:
+            pass
+
+    async def _hide_file_save_modal(self) -> None:
+        """Hide and remove the file save modal."""
+        try:
+            modal = self.query_one(".file_save_modal_instance")
+            await modal.remove()
+        except Exception:
+            pass
+
+    async def on_button_pressed(self, event: Button.Pressed) -> None:
+        """Handle button press events.
+
+        Args:
+            event: Button pressed event
+        """
+        button_id = event.button.id
+
+        if button_id == "save_confirm_btn":
+            await self._handle_file_save_confirm()
+        elif button_id == "save_cancel_btn":
+            await self._handle_file_save_cancel()
+
+    async def _handle_file_save_confirm(self) -> None:
+        """Handle file save confirmation."""
+        try:
+            # Check if we have content to save
+            if not self.pending_save_content:
+                return
+
+            # Get the selected directory from tree
+            tree = self.query_one("#save_file_tree", DirectoryTree)
+            filename_input = self.query_one("#save_filename_input", Input)
+
+            # Get filename from input
+            filename = filename_input.value.strip()
+            if not filename:
+                filename = "output.py"
+
+            # Get selected directory path, default to current directory
+            selected_path = "./"
+            if tree.cursor_node and tree.cursor_node.data:
+                node_path = tree.cursor_node.data.path
+                if node_path.is_dir():
+                    selected_path = str(node_path)
+                else:
+                    selected_path = str(node_path.parent)
+
+            # Construct full path
+            import os
+
+            full_path = os.path.join(selected_path, filename)
+
+            # Write the file
+            with open(full_path, "w") as f:
+                f.write(self.pending_save_content)
+
+            # Show success message
+            success_msg = Static(
+                f"[bold #90EE90]✅ File saved successfully to:[/bold #90EE90] {full_path}",
+                markup=True,
+                classes="section-answer",
+            )
+            await self.response_view.mount(success_msg)
+            self.response_area.scroll_end(animate=True)
+
+            # Hide modal
+            await self._hide_file_save_modal()
+
+            # Clear pending content
+            self.pending_save_content = None
+
+        except Exception as e:
+            error_msg = Static(
+                f"[bold #FF6B6B]❌ Failed to save file:[/bold #FF6B6B] {str(e)}",
+                markup=True,
+                classes="section-error",
+            )
+            await self.response_view.mount(error_msg)
+            self.response_area.scroll_end(animate=True)
+
+    async def _handle_file_save_cancel(self) -> None:
+        """Handle file save cancellation."""
+        # Show cancellation message
+        cancel_msg = Static(
+            "[dim #A9A9A9]⚠️  Save cancelled[/dim #A9A9A9]",
+            markup=True,
+            classes="section-answer",
+        )
+        await self.response_view.mount(cancel_msg)
+        self.response_area.scroll_end(animate=True)
+
+        # Hide modal
+        await self._hide_file_save_modal()
+
+        # Clear pending content
+        self.pending_save_content = None
+
+    async def on_directory_tree_file_selected(
+        self, event: DirectoryTree.FileSelected
+    ) -> None:
+        """Handle file selection from directory tree.
+
+        Args:
+            event: The file selected event
+        """
+        selected_file = str(event.path)
+
+        # Hide the file picker
+        self.hide_file_picker()
+
+        # Get current prompt text and replace @ with file path
+        try:
+            prompt_area = self.query_one(AppUIPrompt)
+            current_text = prompt_area.user_intent_editor.text
+
+            # Find the @ symbol and replace it with the file path
+            if "@" in current_text:
+                # Replace the last @ with the file path
+                last_at_pos = current_text.rfind("@")
+                new_text = (
+                    current_text[:last_at_pos]
+                    + selected_file
+                    + " "
+                    + current_text[last_at_pos + 1 :]
+                )
+                prompt_area.user_intent_editor.text = new_text
+                # Move cursor to end
+                prompt_area.user_intent_editor.cursor_location = (0, len(new_text))
+        except Exception:
+            pass
+
+    async def on_key(self, event: events.Key) -> None:
+        """Handle global key events.
+
+        Args:
+            event: The key press event
+        """
+        # Close file save modal on Escape
+        try:
+            self.query_one(".file_save_modal_instance")
+            if event.key == "escape":
+                await self._handle_file_save_cancel()
+                event.prevent_default()
+                event.stop()
+                return
+        except Exception:
+            pass
+
+        # Close file picker on Escape
+        if event.key == "escape" and self.file_picker_active:
+            self.hide_file_picker()
+            event.prevent_default()
+            event.stop()
+
     async def on_prompt_text_area_submitted(
         self, event: PromptTextArea.Submitted
     ) -> None:
@@ -456,10 +774,25 @@ class AppUI(App):
             return
         event.text_area.text = ""
 
-        # Handle commands first
+        # Handle commands first, but check if it's actually a file path
         if prompt.startswith("/"):
-            await self._handle_command(prompt)
-            return
+            # Check if it's a valid file path (not a command)
+            # Commands are single words like /exit, /help, etc.
+            # File paths have directory separators or extensions
+            first_word = prompt.split()[0]
+
+            # If first word has multiple / or contains a dot (extension), it's a file path
+            is_file_path = (
+                first_word.count("/") > 1  # /path/to/file
+                or "." in first_word  # /file.ext or ./file
+                or first_word.startswith("./")  # ./relative/path
+                or first_word.startswith("../")  # ../relative/path
+            )
+
+            # Only treat as command if it's not a file path
+            if not is_file_path and first_word in COMMANDS:
+                await self._handle_command(prompt)
+                return
 
         # Hide AppInfo and AppMainHelp when generation starts
         self.app_info.styles.display = "none"
@@ -517,6 +850,26 @@ class AppUI(App):
         chunk_type = chunk.chunk_type
         content = chunk.content
 
+        # Handle save_prompt specially
+        if chunk_type == "save_prompt":
+            # Escape the content message for safe display
+            safe_content = escape(content)
+            # Show the save prompt message
+            save_msg = Static(
+                f"[bold #90EE90]{safe_content}[/bold #90EE90]",
+                markup=True,
+                classes="section-answer",
+            )
+            await self.response_view.mount(save_msg)
+            self.response_area.scroll_end(animate=True)
+
+            # Show the file save modal
+            await self._show_file_save_modal(
+                chunk.metadata.get("content", ""),
+                chunk.metadata.get("default_filename", "output.py"),
+            )
+            return
+
         # Map chunk types to section classes
         section_map = {
             "thinking": ("section-thinking", "🧠 THINKING"),
@@ -544,9 +897,12 @@ class AppUI(App):
         section_data = self.current_sections[chunk_type]
         section_data["content"] += content
 
+        # Escape markup characters in content to prevent parsing errors
+        escaped_content = escape(section_data["content"])
+
         # Update widget with header + accumulated content
         formatted_content = (
-            f"[bold #FFEFD5]{section_header}[/bold #FFEFD5]\n{section_data['content']}"
+            f"[bold #FFEFD5]{section_header}[/bold #FFEFD5]\n{escaped_content}"
         )
         section_data["widget"].update(formatted_content)
 
