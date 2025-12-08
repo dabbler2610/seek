@@ -703,7 +703,7 @@ class AppUI(App):
 
             # Show success message
             success_msg = Static(
-                f"[bold #90EE90]✅ File saved successfully to:[/bold #90EE90] {full_path}",
+                f"[bold #90EE90]✅ File saved successfully to:[/bold #90EE90] {escape(full_path)}",
                 markup=True,
                 classes="section-answer",
             )
@@ -840,7 +840,7 @@ class AppUI(App):
 
         # Log the user intent to the response log
         user_intent_widget = Static(
-            f"[bold #FFFFFF]>[/bold #FFFFFF] {prompt}",
+            f"[bold #FFFFFF]>[/bold #FFFFFF] {escape(prompt)}",
             markup=True,
             classes="user-prompt",
         )
@@ -982,7 +982,7 @@ class AppUI(App):
         else:
             # Unknown command
             error_msg = Static(
-                f"[bold #FF6B6B]❌ Unknown command:[/bold #FF6B6B] {cmd_name}\n\nAvailable commands:\n"
+                f"[bold #FF6B6B]❌ Unknown command:[/bold #FF6B6B] {escape(cmd_name)}\n\nAvailable commands:\n"
                 + "\n".join(f"  {cmd} - {desc}" for cmd, desc in COMMANDS.items()),
                 markup=True,
                 classes="section-error",
