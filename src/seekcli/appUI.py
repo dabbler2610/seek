@@ -1,11 +1,15 @@
 from rich_gradient import Text as gradient_text
 from textual.app import App, ComposeResult
 from textual.containers import Container, VerticalScroll
-from textual.widgets import Static, TextArea
+from textual.widgets import Static, TextArea, OptionList
+from textual.widgets.option_list import Option
 from textual import events
 from textual.binding import Binding
 
 from seekcli import __version__
+from seekcli.orchestrator import Orchestrator
+from seekcli.providers.base import ProviderUnavailableError
+from seekcli.providers import list_providers, get_provider
 
 ascii_banner = """
 ███████╗███████╗███████╗██╗  ██╗      ██████╗██╗     ██╗
@@ -18,10 +22,10 @@ ascii_banner = """
 
 COMMANDS = {
     "/exit": "exit the application",
-    "/connect": "connect to an agent",
+    "/connect": "show providers list to select",
+    "/agent": "show available agents and select agent for intent",
     "/help": "show help information",
     "/clear": "clear the screen",
-    "/theme": "change the theme",
 }
 
 
@@ -430,6 +434,15 @@ class AppUI(App):
         self.app_prompt = self.query_one(AppUIPrompt)
         self.app_commands_suggestions = self.query_one(AppUICommandSuggestions)
 
+        # Initialize orchestrator
+        self.orchestrator = Orchestrator()
+
+        # Current sections for progressive rendering
+        self.current_sections = {}
+
+        # Selected agent for manual routing (None = auto-routing)
+        self.selected_agent = None
+
     async def on_prompt_text_area_submitted(
         self, event: PromptTextArea.Submitted
     ) -> None:
@@ -443,14 +456,18 @@ class AppUI(App):
             return
         event.text_area.text = ""
 
+        # Handle commands first
+        if prompt.startswith("/"):
+            await self._handle_command(prompt)
+            return
+
         # Hide AppInfo and AppMainHelp when generation starts
         self.app_info.styles.display = "none"
         self.app_help.styles.display = "none"
         self.response_area.styles.display = "block"
-        self.app_prompt.styles.margin = [0, 5, 2, 5]
-        # self.app_commands_suggestions.styles.margin = [1, 0, 5, 0]
+        self.app_prompt.styles.margin = (0, 5, 2, 5)
 
-        # Log the user intent to the response log (append to bottom)
+        # Log the user intent to the response log
         user_intent_widget = Static(
             f"[bold #FFFFFF]>[/bold #FFFFFF] {prompt}",
             markup=True,
@@ -458,149 +475,251 @@ class AppUI(App):
         )
         await self.response_view.mount(user_intent_widget)
 
-        # Section 1: Thinking
-        thinking_section = Static("", markup=True, classes="section-thinking")
-        await self.response_view.mount(thinking_section)
+        # Reset current sections
+        self.current_sections = {}
 
-        thinking_header = "[bold #FFEFD5]🧠 THINKING[/bold #FFEFD5]\n"
-        thinking_chunks = [
-            "Analyzing",
-            " the",
-            " user's",
-            " request",
-            "...",
-            " breaking",
-            " down",
-            " requirements",
-            " and",
-            " planning",
-            " the",
-            " approach",
-            ".",
-        ]
-        accumulated_text = ""
-        for chunk in thinking_chunks:
-            accumulated_text += chunk
-            thinking_section.update(f"{thinking_header}{accumulated_text}")
+        # Get selected agent (if any) and clear for next intent
+        agent_name = self.selected_agent
+        self.selected_agent = None
+
+        # Process with orchestrator
+        try:
+            async for chunk in self.orchestrator.process_intent(
+                prompt, agent_name=agent_name
+            ):
+                # Progressive rendering - update sections as chunks arrive
+                await self._render_chunk(chunk)
+
+        except ProviderUnavailableError as e:
+            error_section = Static(
+                f"[bold #FF6B6B]❌ ERROR[/bold #FF6B6B]\n{str(e)}\n\nPlease ensure Ollama is running at http://127.0.0.1:11434",
+                markup=True,
+                classes="section-error",
+            )
+            await self.response_view.mount(error_section)
             self.response_area.scroll_end(animate=True)
-            await self._stream_delay()
 
-        # Section 2: Calling tool
-        tool_section = Static("", markup=True, classes="section-tool")
-        await self.response_view.mount(tool_section)
-
-        tool_header = "[bold #FFEFD5]⚙️  TOOL CALL[/bold #FFEFD5]\n"
-        tool_chunks = [
-            "Executing",
-            " semantic_search",
-            " with",
-            " query:",
-            " 'find",
-            " reverse",
-            " string",
-            " function'",
-            "...",
-            " gathering",
-            " relevant",
-            " code",
-            " snippets",
-            ".",
-        ]
-        accumulated_text = ""
-        for chunk in tool_chunks:
-            accumulated_text += chunk
-            tool_section.update(f"{tool_header}{accumulated_text}")
+        except Exception as e:
+            error_section = Static(
+                f"[bold #FF6B6B]❌ ERROR[/bold #FF6B6B]\n{str(e)}",
+                markup=True,
+                classes="section-error",
+            )
+            await self.response_view.mount(error_section)
             self.response_area.scroll_end(animate=True)
-            await self._stream_delay()
 
-        # Section 3: Got result
-        result_section = Static("", markup=True, classes="section-result")
-        await self.response_view.mount(result_section)
+    async def _render_chunk(self, chunk):
+        """Render a streaming chunk to the UI with progressive updates.
 
-        result_header = "[bold #FFEFD5]✅ RESULT[/bold #FFEFD5]\n"
-        result_chunks = [
-            "Found",
-            " 3",
-            " relevant",
-            " matches",
-            " in",
-            " workspace",
-            "!",
-            " Located",
-            " string",
-            " manipulation",
-            " utilities",
-            " in",
-            " src/utils/helpers.py",
-            ".",
-        ]
-        accumulated_text = ""
-        for chunk in result_chunks:
-            accumulated_text += chunk
-            result_section.update(f"{result_header}{accumulated_text}")
-            self.response_area.scroll_end(animate=True)
-            await self._stream_delay()
-
-        # Section 4: Final answer
-        answer_section = Static("", markup=True, classes="section-answer")
-        await self.response_view.mount(answer_section)
-
-        answer_header = "[bold #FFEFD5]✨ ANSWER[/bold #FFEFD5]\n"
-        answer_chunks = [
-            "Here's",
-            " a",
-            " simple",
-            " Python",
-            " function",
-            " to",
-            " reverse",
-            " a",
-            " string:",
-            " def",
-            " reverse_string(s):",
-            " return",
-            " s[::-1]",
-            ".",
-            " This",
-            " uses",
-            " Python's",
-            " slice",
-            " notation",
-            " for",
-            " efficient",
-            " string",
-            " reversal",
-            ".",
-        ]
-        accumulated_text = ""
-        for chunk in answer_chunks:
-            accumulated_text += chunk
-            answer_section.update(f"{answer_header}{accumulated_text}")
-            self.response_area.scroll_end(animate=True)
-            await self._stream_delay()
-
-    async def _stream_delay(self) -> None:
-        """Simulate streaming delay for smooth LLM-like generation.
-
-        Provides a small delay between words to create a natural typing effect.
+        Args:
+            chunk: StreamChunk from provider/agent
         """
-        import asyncio
+        chunk_type = chunk.chunk_type
+        content = chunk.content
 
-        await asyncio.sleep(0.06)  # 50ms delay between words for smooth flow
+        # Map chunk types to section classes
+        section_map = {
+            "thinking": ("section-thinking", "🧠 THINKING"),
+            "tool_call": ("section-tool", "⚙️  TOOL CALL"),
+            "tool_result": ("section-result", "✅ RESULT"),
+            "text": ("section-answer", "✨ ANSWER"),
+            "error": ("section-error", "❌ ERROR"),
+        }
 
-    async def _append_response(self, text: str, animate: bool = True) -> None:
-        """Append a line to the response stack and scroll to it."""
-        try:
-            await self.response_view.mount(Static(text, markup=True))
-            # Auto-scroll the response view to show latest content
-            self.response_area.scroll_end(animate=animate)
-        except Exception:
-            return
+        if chunk_type not in section_map:
+            chunk_type = "text"
 
-    async def _nudge_scroll(self) -> None:
-        """Animate a tiny scroll so new lines feel live."""
-        try:
-            # Smooth scroll the response view to latest content
+        section_class, section_header = section_map[chunk_type]
+
+        # Get or create section
+        if chunk_type not in self.current_sections:
+            section_widget = Static("", markup=True, classes=section_class)
+            await self.response_view.mount(section_widget)
+            self.current_sections[chunk_type] = {
+                "widget": section_widget,
+                "content": "",
+            }
+
+        # Append content to section
+        section_data = self.current_sections[chunk_type]
+        section_data["content"] += content
+
+        # Update widget with header + accumulated content
+        formatted_content = (
+            f"[bold #FFEFD5]{section_header}[/bold #FFEFD5]\n{section_data['content']}"
+        )
+        section_data["widget"].update(formatted_content)
+
+        # Auto-scroll to latest content
+        self.response_area.scroll_end(animate=True)
+
+    async def _handle_command(self, command: str) -> None:
+        """Handle command execution.
+
+        Args:
+            command (str): The command string starting with /
+        """
+        cmd_parts = command.split(maxsplit=1)
+        cmd_name = cmd_parts[0].lower()
+
+        if cmd_name == "/exit":
+            self.exit()
+
+        elif cmd_name == "/connect":
+            await self._show_provider_info()
+
+        elif cmd_name == "/agent":
+            await self._show_agent_selector()
+
+        elif cmd_name == "/clear":
+            # Clear the response view
+            await self.response_view.remove_children()
+            self.current_sections = {}
+            # Show AppInfo and AppMainHelp again
+            self.app_info.styles.display = "block"
+            self.app_help.styles.display = "block"
+            self.response_area.styles.display = "none"
+            self.app_prompt.styles.margin = (1, 5, 2, 5)
+
+        elif cmd_name == "/help":
+            await self._show_help()
+
+        else:
+            # Unknown command
+            error_msg = Static(
+                f"[bold #FF6B6B]❌ Unknown command:[/bold #FF6B6B] {cmd_name}\n\nAvailable commands:\n"
+                + "\n".join(f"  {cmd} - {desc}" for cmd, desc in COMMANDS.items()),
+                markup=True,
+                classes="section-error",
+            )
+            # Ensure response area is visible
+            self.app_info.styles.display = "none"
+            self.app_help.styles.display = "none"
+            self.response_area.styles.display = "block"
+            await self.response_view.mount(error_msg)
             self.response_area.scroll_end(animate=True)
-        except Exception:
-            return
+
+    async def _show_provider_info(self) -> None:
+        """Show provider information."""
+        providers = list_providers()
+
+        # Check availability of each provider
+        provider_status = []
+        for provider_name in providers:
+            try:
+                provider = get_provider(provider_name)
+                is_available = await provider.is_available()
+                status = "✅ Available" if is_available else "❌ Unavailable"
+                model = provider.get_model_name()
+                provider_status.append(
+                    f"  {provider_name:15} - {status:15} Model: {model}"
+                )
+            except Exception as e:
+                provider_status.append(f"  {provider_name:15} - ❌ Error: {str(e)}")
+
+        info_text = (
+            "[bold #87CEEB]📡 LLM Providers:[/bold #87CEEB]\n\n"
+            + "\n".join(provider_status)
+            + "\n\n[dim]Note: Provider selection will be available in a future update.[/dim]"
+        )
+
+        # Show the info in response area
+        self.app_info.styles.display = "none"
+        self.app_help.styles.display = "none"
+        self.response_area.styles.display = "block"
+
+        info_msg = Static(info_text, markup=True)
+        await self.response_view.mount(info_msg)
+        self.response_area.scroll_end(animate=True)
+
+    async def _show_agent_selector(self) -> None:
+        """Show agent selection UI."""
+        agents = self.orchestrator.list_agents()
+
+        # Create option list with all agents
+        options = [
+            Option(f"{agent['name']} - {agent['description']}", id=agent["name"])
+            for agent in agents
+        ]
+
+        agent_list = OptionList(*options, id="agent_selector")
+        agent_list.border_title = "Select Agent"
+
+        # Show the list in response area
+        self.app_info.styles.display = "none"
+        self.app_help.styles.display = "none"
+        self.response_area.styles.display = "block"
+
+        info_msg = Static(
+            "[bold #87CEEB]🤖 Available Agents:[/bold #87CEEB]\n\nUse arrow keys to navigate, Enter to select, Esc to cancel.",
+            markup=True,
+        )
+        await self.response_view.mount(info_msg)
+        await self.response_view.mount(agent_list)
+        self.response_area.scroll_end(animate=True)
+        agent_list.focus()
+
+    async def _show_help(self) -> None:
+        """Show help information."""
+        # Build commands section
+        commands_text = "\n".join(
+            f"  {cmd:12} - {desc}" for cmd, desc in COMMANDS.items()
+        )
+
+        # Build agents section
+        agents_text = "\n".join(
+            f"  {agent['name']:20} - Keywords: {agent['keywords']}"
+            for agent in self.orchestrator.list_agents()
+        )
+
+        help_text = f"""[bold #87CEEB]📖 SEEK-CLI Help[/bold #87CEEB]
+
+[bold #FFEFD5]Available Commands:[/bold #FFEFD5]
+{commands_text}
+
+[bold #FFEFD5]Keyboard Shortcuts:[/bold #FFEFD5]
+  Ctrl+X        - Exit application
+  Enter         - Submit user intent
+  Shift+Down    - Insert newline in prompt
+  Up/Down       - Navigate command suggestions
+  Tab           - Autocomplete command
+
+[bold #FFEFD5]Agent Keywords:[/bold #FFEFD5]
+{agents_text}
+
+[bold #FFEFD5]Version:[/bold #FFEFD5] {__version__}
+"""
+        # Ensure response area is visible
+        self.app_info.styles.display = "none"
+        self.app_help.styles.display = "none"
+        self.response_area.styles.display = "block"
+
+        help_widget = Static(help_text, markup=True)
+        await self.response_view.mount(help_widget)
+        self.response_area.scroll_end(animate=True)
+
+    async def on_option_list_option_selected(
+        self, event: OptionList.OptionSelected
+    ) -> None:
+        """Handle selection from OptionList widgets.
+
+        Args:
+            event: The option selected event
+        """
+        option_list = event.option_list
+
+        if option_list.id == "agent_selector":
+            # User selected an agent - store for next intent
+            selected_agent_id = event.option.id
+            if selected_agent_id:
+                await option_list.remove()
+
+                # Store selected agent for manual routing
+                self.selected_agent = selected_agent_id
+                info_msg = Static(
+                    f"[bold #90EE90]✅ Agent selected:[/bold #90EE90] {selected_agent_id}\n\n"
+                    "Next intent will be processed by this agent.",
+                    markup=True,
+                )
+                await self.response_view.mount(info_msg)
+                self.response_area.scroll_end(animate=True)

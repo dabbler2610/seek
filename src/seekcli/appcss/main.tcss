@@ -134,6 +134,15 @@ ResponseLoggingArea #response_view {
     border-left: thick #48D1CC;
 }
 
+/* Section 5: Error - boxed with heading */
+.section-error {
+    color: #FFB6C6;
+    background: $screen-bg;
+    padding: 0 0 1 1;
+    margin: 1 0 0 0;
+    border-left: thick #FF6B6B;
+}
+
 /* Bottom Section - Docked to bottom */
 AppUIPrompt {
     dock: bottom;
