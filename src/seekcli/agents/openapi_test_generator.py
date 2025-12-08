@@ -5,7 +5,7 @@ from typing import AsyncIterator, Dict, List, Optional
 from seekcli.agents.base import BaseAgent
 from seekcli.providers import get_provider
 from seekcli.providers.base import StreamChunk
-from seekcli.tools.code_executor import CodeExecutorTool
+from seekcli.tools.docker_sandbox import DockerSandboxTool
 from seekcli.tools.file_ops import FileOperationsTool
 from seekcli.tools.openapi_parser import OpenAPIParserTool
 
@@ -17,7 +17,7 @@ class OpenAPITestGeneratorAgent(BaseAgent):
         """Initialize OpenAPI test generator agent."""
         self.provider = get_provider()
         self.openapi_parser = OpenAPIParserTool()
-        self.code_executor = CodeExecutorTool()
+        self.docker_sandbox = DockerSandboxTool()
         self.file_ops = FileOperationsTool()
 
     @property
@@ -249,13 +249,30 @@ Generate complete, runnable Python code:"""
                 if len(code_parts) > 1:
                     generated_code = code_parts[1].split("```")[0].strip()
 
-            # Yield special chunk for save prompt with metadata
+            # Generate Flask server from spec
             yield StreamChunk(
-                content="\n\n💾 Tests generated successfully!",
+                content="\n\n🔧 Generating Flask server from spec...",
+                chunk_type="thinking",
+            )
+
+            server_code = await self._generate_server(endpoints)
+
+            yield StreamChunk(
+                content="Server generated successfully",
+                chunk_type="tool_result",
+            )
+
+            # Store both test and server code for potential execution
+            # Yield special chunk for save prompt with metadata including execution option
+            yield StreamChunk(
+                content="\n\n💾 Tests and server generated successfully!",
                 chunk_type="save_prompt",
                 metadata={
                     "content": generated_code,
+                    "server_content": server_code,
+                    "spec_file": spec_file,
                     "default_filename": "test_api_generated.py",
+                    "can_execute": True,
                 },
                 is_final=True,
             )
@@ -269,6 +286,105 @@ Generate complete, runnable Python code:"""
         except Exception as e:
             yield StreamChunk(
                 content=f"Error generating tests: {str(e)}",
+                chunk_type="error",
+                is_final=True,
+            )
+
+    async def _generate_server(self, endpoints: List[Dict]) -> str:
+        """Generate a Flask server implementation from endpoints.
+
+        Args:
+            endpoints: List of endpoint definitions from OpenAPI spec
+
+        Returns:
+            str: Flask server code
+        """
+        import json
+
+        server_gen_prompt = f"""Generate a simple Flask server implementation for these API endpoints:
+
+{json.dumps(endpoints[:10], indent=2)}
+
+Requirements:
+1. Use Flask framework
+2. Enable CORS for all routes
+3. Return example responses matching the OpenAPI spec
+4. Use appropriate HTTP status codes
+5. Run on port 8000
+6. Include proper error handling
+7. Make responses realistic but simple
+
+Generate complete, runnable Python code with if __name__ == "__main__" block:"""
+
+        server_gen_messages = [
+            {
+                "role": "system",
+                "content": "You are an expert Flask developer. Generate clean, production-ready server code.",
+            },
+            {"role": "user", "content": server_gen_prompt},
+        ]
+
+        server_code = ""
+        async for chunk in self.provider.stream_chat(
+            messages=server_gen_messages, temperature=0.2
+        ):
+            if chunk.chunk_type != "error":
+                server_code += chunk.content
+
+        # Extract code from markdown if present
+        if "```python" in server_code:
+            code_parts = server_code.split("```python")
+            if len(code_parts) > 1:
+                server_code = code_parts[1].split("```")[0].strip()
+
+        return server_code
+
+    async def execute_tests_in_sandbox(
+        self,
+        test_code: str,
+        server_code: str,
+        requirements: Optional[str] = None,
+    ) -> AsyncIterator[StreamChunk]:
+        """Execute tests in Docker sandbox with server.
+
+        Args:
+            test_code: Python test code
+            server_code: Flask server code
+            requirements: Optional requirements.txt content
+
+        Yields:
+            StreamChunk: Execution progress and results
+        """
+        yield StreamChunk(
+            content="\n\n🐳 Setting up Docker sandbox...",
+            chunk_type="tool_call",
+            metadata={"tool": "docker_sandbox"},
+        )
+
+        try:
+            result = await self.docker_sandbox.execute(
+                test_script=test_code,
+                server_script=server_code,
+                requirements=requirements,
+                timeout=300,
+            )
+
+            if result.success:
+                yield StreamChunk(
+                    content=f"\n\n✅ Tests executed successfully in Docker!\n\n{result.output}",
+                    chunk_type="tool_result",
+                    is_final=True,
+                )
+            else:
+                yield StreamChunk(
+                    content=f"\n\n⚠️  Test execution completed with errors:\n\n{result.output}\n\n{result.error}",
+                    chunk_type="error",
+                    is_final=True,
+                )
+
+        except Exception as e:
+            yield StreamChunk(
+                content=f"\n\n❌ Docker execution failed: {str(e)}",
                 chunk_type="error",
                 is_final=True,
             )

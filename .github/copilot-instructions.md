@@ -59,3 +59,8 @@ These notes capture how this project is structured and how to be productive quic
 ## Notes
 - The help hints (`/help`, `/new`, `/agents`, `ctrl+x` combos) are presentation-only right now; no command handling is implemented yet.
 - No tests currently present; prioritize manual runs via Poetry when modifying UI/CLI behavior.
+
+## Follow this while generating tests, scripts to check issue resolution and summary documents on issue resolution
+- Save tests generated to project directory `tests`
+- Save scripts generated to project directory `tests/scripts`
+- Save issue resolution documents to project directory `.github/issue_res_docs`

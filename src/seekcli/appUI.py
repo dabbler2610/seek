@@ -1,3 +1,5 @@
+from typing import Dict, Optional
+
 from rich_gradient import Text as gradient_text
 from rich.markup import escape
 from textual.app import App, ComposeResult
@@ -170,16 +172,26 @@ class FilePickerModal(Container):
 class FileSaveModal(Container):
     """File save modal for saving generated content."""
 
-    def __init__(self, content: str, default_filename: str = "output.py"):
+    def __init__(
+        self,
+        content: str,
+        default_filename: str = "output.py",
+        can_execute: bool = False,
+        metadata: Optional[Dict] = None,
+    ):
         """Initialize the file save modal.
 
         Args:
             content: The content to be saved
             default_filename: Default filename to suggest
+            can_execute: Whether execution option should be shown
+            metadata: Additional metadata (server_content, spec_file, etc.)
         """
         super().__init__()
         self.content_to_save = content
         self.default_filename = default_filename
+        self.can_execute = can_execute
+        self.metadata = metadata or {}
 
     def compose(self) -> ComposeResult:
         """Compose the file save modal.
@@ -198,11 +210,21 @@ class FileSaveModal(Container):
             value=self.default_filename,
             id="save_filename_input",
         )
-        yield Horizontal(
-            Button("Save", variant="success", id="save_confirm_btn"),
-            Button("Cancel", variant="error", id="save_cancel_btn"),
-            id="save_buttons",
-        )
+
+        # Button layout with conditional Execute button
+        if self.can_execute:
+            yield Horizontal(
+                Button("Save", variant="success", id="save_confirm_btn"),
+                Button("Execute Tests", variant="primary", id="execute_tests_btn"),
+                Button("Cancel", variant="error", id="save_cancel_btn"),
+                id="save_buttons",
+            )
+        else:
+            yield Horizontal(
+                Button("Save", variant="success", id="save_confirm_btn"),
+                Button("Cancel", variant="error", id="save_cancel_btn"),
+                id="save_buttons",
+            )
 
 
 class AppUICommandSuggestions(Container):
@@ -561,6 +583,7 @@ class AppUI(App):
 
         # File save state
         self.pending_save_content: str | None = None
+        self.pending_save_metadata: Dict = {}
 
     def show_file_picker(self) -> None:
         """Show the file picker modal."""
@@ -586,17 +609,30 @@ class AppUI(App):
             except Exception:
                 pass
 
-    async def _show_file_save_modal(self, content: str, default_filename: str) -> None:
+    async def _show_file_save_modal(
+        self,
+        content: str,
+        default_filename: str,
+        metadata: Optional[Dict] = None,
+    ) -> None:
         """Show the file save modal.
 
         Args:
             content: Content to be saved
             default_filename: Default filename to suggest
+            metadata: Additional metadata (can_execute, server_content, etc.)
         """
-        # Create and mount the modal dynamically
+        metadata = metadata or {}
+
+        # Store metadata for potential execution
         self.pending_save_content = content
+        self.pending_save_metadata = metadata
+
         file_save_modal = FileSaveModal(
-            content=content, default_filename=default_filename
+            content=content,
+            default_filename=default_filename,
+            can_execute=metadata.get("can_execute", False),
+            metadata=metadata,
         )
         file_save_modal.add_class("file_save_modal_instance")
         await self.mount(file_save_modal)
@@ -628,6 +664,8 @@ class AppUI(App):
             await self._handle_file_save_confirm()
         elif button_id == "save_cancel_btn":
             await self._handle_file_save_cancel()
+        elif button_id == "execute_tests_btn":
+            await self._handle_execute_tests()
 
     async def _handle_file_save_confirm(self) -> None:
         """Handle file save confirmation."""
@@ -863,10 +901,11 @@ class AppUI(App):
             await self.response_view.mount(save_msg)
             self.response_area.scroll_end(animate=True)
 
-            # Show the file save modal
+            # Show the file save modal with metadata
             await self._show_file_save_modal(
                 chunk.metadata.get("content", ""),
                 chunk.metadata.get("default_filename", "output.py"),
+                metadata=chunk.metadata,
             )
             return
 
@@ -1078,4 +1117,57 @@ class AppUI(App):
                     markup=True,
                 )
                 await self.response_view.mount(info_msg)
-                self.response_area.scroll_end(animate=True)
+
+    async def _handle_execute_tests(self) -> None:
+        """Handle test execution in Docker sandbox."""
+        try:
+            # Hide the modal first
+            await self._hide_file_save_modal()
+
+            # Show execution started message
+            exec_msg = Static(
+                "[bold #FFA500]🐳 Executing tests in Docker sandbox...[/bold #FFA500]",
+                markup=True,
+                classes="section-answer",
+            )
+            await self.response_view.mount(exec_msg)
+            self.response_area.scroll_end(animate=True)
+
+            # Get test code and metadata
+            test_code = self.pending_save_content
+            metadata = self.pending_save_metadata
+
+            if not test_code or not metadata:
+                error_msg = Static(
+                    "[bold #FF6B6B]❌ No test code available for execution[/bold #FF6B6B]",
+                    markup=True,
+                    classes="section-error",
+                )
+                await self.response_view.mount(error_msg)
+                return
+
+            # Import and execute via agent
+            from seekcli.agents.openapi_test_generator import OpenAPITestGeneratorAgent
+
+            agent = OpenAPITestGeneratorAgent()
+
+            # Execute tests with server
+            async for chunk in agent.execute_tests_in_sandbox(
+                test_code=test_code,
+                server_code=metadata.get("server_content", ""),
+                requirements=None,
+            ):
+                await self._render_chunk(chunk)
+
+            # Clear pending content
+            self.pending_save_content = None
+            self.pending_save_metadata = {}
+
+        except Exception as e:
+            error_msg = Static(
+                f"[bold #FF6B6B]❌ Execution failed:[/bold #FF6B6B] {str(e)}",
+                markup=True,
+                classes="section-error",
+            )
+            await self.response_view.mount(error_msg)
+            self.response_area.scroll_end(animate=True)

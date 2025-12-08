@@ -23,7 +23,13 @@ RUN dnf update -y && \
     tar \
     unzip \
     bash-completion \
-    which
+    which \
+    ca-certificates
+
+# Install Docker CLI (for docker-outside-of-docker via socket)
+RUN curl -fsSL https://download.docker.com/linux/static/stable/x86_64/docker-24.0.7.tgz | \
+    tar xzvf - --strip 1 -C /usr/local/bin docker/docker && \
+    chmod +x /usr/local/bin/docker
 
 # Download and install readline-devel manually
 RUN curl -O https://mirror.stream.centos.org/9-stream/AppStream/x86_64/os/Packages/readline-devel-8.1-4.el9.x86_64.rpm && \

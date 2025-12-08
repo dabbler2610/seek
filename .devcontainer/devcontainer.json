@@ -1,23 +1,27 @@
 {
-  "build": {
-    "dockerfile": "Dockerfile"
-  },
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "ms-python.python",
-        "ms-azuretools.vscode-docker",
-        "ms-python.black-formatter",
-        "ms-python.flake8",
-        "ms-python.isort",
-        "tamasfe.even-better-toml"
-      ]
-    }
-  },
-  "runArgs": [
-    "--hostname=seekcli-ai"
-  ],
-  "remoteUser": "seek-dev",
-  "workspaceMount": "source=${localWorkspaceFolder},target=/home/seek-dev/seek,type=bind,consistency=cached",
-  "workspaceFolder": "/home/seek-dev/seek"
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "ms-azuretools.vscode-docker",
+                "ms-python.black-formatter",
+                "ms-python.flake8",
+                "ms-python.isort",
+                "tamasfe.even-better-toml"
+            ]
+        }
+    },
+    "runArgs": [
+        "--hostname=seekcli-ai"
+    ],
+    "mounts": [
+        "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
+    ],
+    "remoteUser": "seek-dev",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/home/seek-dev/seek,type=bind,consistency=cached",
+    "workspaceFolder": "/home/seek-dev/seek",
+    "postCreateCommand": "sudo usermod -aG docker ${USER} || true"
 }
