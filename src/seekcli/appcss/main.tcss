@@ -7,6 +7,7 @@ Screen {
     align: left top;
     width: 100%;
     height: 100%;
+    overflow: hidden hidden;
 }
 
 /* Top Section - Docked to top */
@@ -237,3 +238,135 @@ AppUICommandSuggestions {
 #     text-align: left;
 #     display: none;
 # }
+
+/* File Picker Modal */
+FilePickerModal {
+    dock: top;
+    width: 70%;
+    height: 80%;
+    offset: 10% 15%;
+    background: $screen-bg;
+    border: thick #FFEFD5;
+    layer: overlay;
+}
+
+FilePickerModal #file_picker_header {
+    width: 100%;
+    height: auto;
+    padding: 1 2;
+    background: $screen-bg;
+    color: #FFEFD5;
+    text-align: center;
+    border-bottom: solid #FFEFD5;
+}
+
+FilePickerModal #file_tree {
+    width: 100%;
+    height: 1fr;
+    background: $screen-bg;
+    color: #E1F7D5;
+    border: none;
+    padding: 1;
+    scrollbar-size: 1 1;
+}
+
+FilePickerModal #file_tree:focus {
+    border: solid #90EE90;
+}
+
+/* File tree specific styling */
+FilePickerModal DirectoryTree {
+    background: $screen-bg;
+    color: #E1F7D5;
+}
+
+FilePickerModal Tree {
+    background: $screen-bg;
+}
+
+FilePickerModal .tree--cursor {
+    background: #90EE90;
+    color: #282A36;
+}
+
+FilePickerModal .tree--highlight {
+    background: rgb(68, 71, 90);
+}
+
+/* File Save Modal */
+FileSaveModal {
+    dock: top;
+    width: 70%;
+    height: 80%;
+    offset: 10% 15%;
+    background: $screen-bg;
+    border: thick #FFEFD5;
+    layer: overlay;
+}
+
+FileSaveModal #file_save_header {
+    width: 100%;
+    height: auto;
+    padding: 1 2;
+    background: $screen-bg;
+    color: #FFEFD5;
+    text-align: center;
+    border-bottom: solid #FFEFD5;
+}
+
+FileSaveModal #save_file_tree {
+    width: 100%;
+    height: 1fr;
+    background: $screen-bg;
+    color: #E1F7D5;
+    border: none;
+    padding: 1;
+    scrollbar-size: 1 1;
+}
+
+FileSaveModal #save_file_tree:focus {
+    border: solid #90EE90;
+}
+
+FileSaveModal #save_filename_input {
+    width: 100%;
+    height: auto;
+    margin: 1 1 0 1;
+    background: rgb(68, 71, 90);
+    color: #E1F7D5;
+    border: solid #FFEFD5;
+}
+
+FileSaveModal #save_filename_input:focus {
+    border: thick #90EE90;
+}
+
+FileSaveModal #save_buttons {
+    width: 100%;
+    height: auto;
+    padding: 1 2;
+    align: center middle;
+}
+
+FileSaveModal Button {
+    min-width: 15;
+    margin: 0 1;
+}
+
+FileSaveModal DirectoryTree {
+    background: $screen-bg;
+    color: #E1F7D5;
+}
+
+FileSaveModal Tree {
+    background: $screen-bg;
+}
+
+FileSaveModal .tree--cursor {
+    background: #90EE90;
+    color: #282A36;
+}
+
+FileSaveModal .tree--highlight {
+    background: rgb(68, 71, 90);
+}
