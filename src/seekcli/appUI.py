@@ -718,7 +718,7 @@ class AppUI(App):
 
         except Exception as e:
             error_msg = Static(
-                f"[bold #FF6B6B]❌ Failed to save file:[/bold #FF6B6B] {str(e)}",
+                f"[bold #FF6B6B]❌ Failed to save file:[/bold #FF6B6B] {escape(str(e))}",
                 markup=True,
                 classes="section-error",
             )
@@ -863,7 +863,7 @@ class AppUI(App):
 
         except ProviderUnavailableError as e:
             error_section = Static(
-                f"[bold #FF6B6B]❌ ERROR[/bold #FF6B6B]\n{str(e)}\n\nPlease ensure Ollama is running at http://127.0.0.1:11434",
+                f"[bold #FF6B6B]❌ ERROR[/bold #FF6B6B]\n{escape(str(e))}\n\nPlease ensure Ollama is running at http://127.0.0.1:11434",
                 markup=True,
                 classes="section-error",
             )
@@ -872,7 +872,7 @@ class AppUI(App):
 
         except Exception as e:
             error_section = Static(
-                f"[bold #FF6B6B]❌ ERROR[/bold #FF6B6B]\n{str(e)}",
+                f"[bold #FF6B6B]❌ ERROR[/bold #FF6B6B]\n{escape(str(e))}",
                 markup=True,
                 classes="section-error",
             )
@@ -1010,7 +1010,9 @@ class AppUI(App):
                     f"  {provider_name:15} - {status:15} Model: {model}"
                 )
             except Exception as e:
-                provider_status.append(f"  {provider_name:15} - ❌ Error: {str(e)}")
+                provider_status.append(
+                    f"  {provider_name:15} - ❌ Error: {escape(str(e))}"
+                )
 
         info_text = (
             "[bold #87CEEB]📡 LLM Providers:[/bold #87CEEB]\n\n"
@@ -1165,7 +1167,7 @@ class AppUI(App):
 
         except Exception as e:
             error_msg = Static(
-                f"[bold #FF6B6B]❌ Execution failed:[/bold #FF6B6B] {str(e)}",
+                f"[bold #FF6B6B]❌ Execution failed:[/bold #FF6B6B] {escape(str(e))}",
                 markup=True,
                 classes="section-error",
             )
