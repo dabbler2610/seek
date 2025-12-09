@@ -27,7 +27,7 @@ RUN dnf update -y && \
     ca-certificates
 
 # Install Docker CLI (for docker-outside-of-docker via socket)
-RUN curl -fsSL https://download.docker.com/linux/static/stable/x86_64/docker-24.0.7.tgz | \
+RUN curl -fsSL https://download.docker.com/linux/static/stable/x86_64/docker-29.1.1.tgz | \
     tar xzvf - --strip 1 -C /usr/local/bin docker/docker && \
     chmod +x /usr/local/bin/docker
 
