@@ -139,7 +139,11 @@ class CompletionMenu(Static):
 
 
 class FilePickerModal(Container):
-    """File picker modal that appears when @ is typed."""
+    """File picker modal - centered overlay with dimmed background.
+
+    Matches the command completion menu style with centered modal
+    and dimmed background overlay.
+    """
 
     def compose(self) -> ComposeResult:
         """Compose the file picker modal.
@@ -147,14 +151,15 @@ class FilePickerModal(Container):
         Returns:
             ComposeResult: The composed widgets for the file picker modal.
         """
-        yield Static(
-            "[bold #FFEFD5]📁 Select File[/bold #FFEFD5]\n"
-            "[#E1F7D5]Navigate: ↑↓ | Select: Enter | Cancel: Esc[/#E1F7D5]\n"
-            "[dim #A9A9A9]Tip: Type @ after a space to trigger file picker[/dim #A9A9A9]",
-            id="file_picker_header",
-        )
-        # Use custom tree that shows all files
-        yield AllFilesDirectoryTree("./", id="file_tree")
+        # Wrapper container for centered modal
+        with Container(id="file_picker_container"):
+            yield Static(
+                "[bold #FFFFFF]📁 Select File[/bold #FFFFFF]\n"
+                "[#888888]↑↓ to navigate • Enter: select • Esc: cancel[/#888888]",
+                id="file_picker_header",
+            )
+            # Use custom tree that shows all files
+            yield AllFilesDirectoryTree("./", id="file_tree")
 
 
 class FileSaveModal(Container):
@@ -594,9 +599,9 @@ class AppUI(App):
         if not self.file_picker_active:
             self.file_picker_modal.styles.display = "block"
             self.file_picker_active = True
-            # Focus the directory tree
+            # Focus the file tree
             try:
-                tree = self.query_one("#file_tree", DirectoryTree)
+                tree = self.query_one("#file_tree", AllFilesDirectoryTree)
                 tree.focus()
             except Exception:
                 pass
@@ -606,10 +611,9 @@ class AppUI(App):
         if self.file_picker_active:
             self.file_picker_modal.styles.display = "none"
             self.file_picker_active = False
-            # Return focus to prompt
+            # Return focus to prompt area
             try:
-                prompt_area = self.query_one(AppUIPrompt)
-                prompt_area.user_intent_editor.focus()
+                self.app_prompt.user_intent_editor.focus()
             except Exception:
                 pass
 

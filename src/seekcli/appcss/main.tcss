@@ -197,58 +197,71 @@ AppUICommandSuggestions #suggestion_box {
 #     display: none;
 # }
 
-/* File Picker Modal */
+/* File Picker Modal - Centered overlay like command completion */
 FilePickerModal {
-    dock: top;
-    width: 70%;
-    height: 80%;
-    offset: 10% 15%;
-    background: $screen-bg;
-    border: thick #FFEFD5;
+    /* Centered floating overlay with dimmed background */
     layer: overlay;
+    width: 100%;
+    height: 100%;
+    align: center middle;
+    background: rgba(0, 0, 0, 0.6);  /* Dimmed background */
+    padding: 0;
+    margin: 0;
+}
+
+FilePickerModal #file_picker_container {
+    /* Modal container - centered */
+    width: 80;
+    height: 30;
+    background: #1E1E2E;
+    border: thick #6A6A8C;
+    padding: 0;
+    margin: 0;
 }
 
 FilePickerModal #file_picker_header {
     width: 100%;
     height: auto;
     padding: 1 2;
-    background: $screen-bg;
-    color: #FFEFD5;
+    background: #1E1E2E;
+    color: #FFFFFF;
     text-align: center;
-    border-bottom: solid #FFEFD5;
+    border-bottom: solid #6A6A8C;
 }
 
 FilePickerModal #file_tree {
     width: 100%;
     height: 1fr;
-    background: $screen-bg;
-    color: #E1F7D5;
+    background: #1E1E2E;
+    color: #DCDCF0;
     border: none;
     padding: 1;
-    scrollbar-size: 1 1;
+    scrollbar-size: 1 0;
+    scrollbar-color: #6A6A8C #1E1E2E;
 }
 
 FilePickerModal #file_tree:focus {
-    border: solid #90EE90;
+    border: none;
 }
 
 /* File tree specific styling */
 FilePickerModal DirectoryTree {
-    background: $screen-bg;
-    color: #E1F7D5;
+    background: #1E1E2E;
+    color: #DCDCF0;
 }
 
 FilePickerModal Tree {
-    background: $screen-bg;
+    background: #1E1E2E;
 }
 
 FilePickerModal .tree--cursor {
-    background: #90EE90;
-    color: #282A36;
+    background: #6A6A8C;
+    color: #FFFFFF;
 }
 
 FilePickerModal .tree--highlight {
     background: rgb(68, 71, 90);
+    color: #DCDCF0;
 }
 
 /* File Save Modal */
