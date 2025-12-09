@@ -80,11 +80,11 @@ class Orchestrator:
         # Route to agent
         agent = self._route_to_agent(user_input, agent_name)
 
-        # Emit agent selection info
+        # Emit agent selection info with system chunk type
         if agent.name != "general":
             yield StreamChunk(
-                content=f"🤖 Agent: {agent.name}",
-                chunk_type="thinking",
+                content=f"Agent: {agent.name}",
+                chunk_type="system",
                 metadata={"agent": agent.name, "description": agent.description},
             )
 
