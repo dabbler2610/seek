@@ -120,7 +120,7 @@ Response:"""
                 yield StreamChunk(
                     content=f"Executing SSH command: {command}",
                     chunk_type="tool_call",
-                    metadata={"tool": "ssh_client", "operation": "execute"},
+                    metadata={"tool_name": "ssh_client", "operation": "execute"},
                 )
 
                 result = await self.ssh_tool.execute(
@@ -156,7 +156,7 @@ Response:"""
                 yield StreamChunk(
                     content=f"Testing SSH connection to {username}@{host}...",
                     chunk_type="tool_call",
-                    metadata={"tool": "ssh_client", "operation": "connect"},
+                    metadata={"tool_name": "ssh_client", "operation": "connect"},
                 )
 
                 result = await self.ssh_tool.execute(
