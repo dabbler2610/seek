@@ -13,6 +13,7 @@ from seekcli import __version__
 from seekcli.orchestrator import Orchestrator
 from seekcli.providers.base import ProviderUnavailableError
 from seekcli.providers import list_providers, get_provider
+from seekcli.log_renderer import LogRenderer
 
 ascii_banner = """
 ███████╗███████╗███████╗██╗  ██╗      ██████╗██╗     ██╗
@@ -42,15 +43,14 @@ class AllFilesDirectoryTree(DirectoryTree):
 
 
 class CompletionMenu(Static):
-    """Floating completion menu widget for command suggestions.
+    """Command completion menu widget - Claude Code style.
 
-    Displays matching commands as a floating menu that can be navigated
-    with arrow keys and selected with Tab/Enter.
+    Displays matching commands in a clean, minimal menu that appears
+    below the prompt and pushes content up gracefully.
     """
 
     def __init__(self):
         super().__init__("", id="suggestion_box")
-        self.styles.display = "none"
         self.matches: list[str] = []
         self.selected_index: int = 0
 
@@ -62,6 +62,15 @@ class CompletionMenu(Static):
         """
         self.matches = matches
         self.selected_index = 0
+
+        # Get parent container to show/hide overlay
+        parent = self.parent
+        if parent and hasattr(parent, "show_menu") and hasattr(parent, "hide_menu"):
+            if matches:
+                parent.show_menu()
+            else:
+                parent.hide_menu()
+
         self._render_menu()
 
     def get_selected(self) -> str:
@@ -88,64 +97,43 @@ class CompletionMenu(Static):
 
     def hide(self) -> None:
         """Hide the suggestion menu."""
-        self.styles.display = "none"
         self.matches = []
         self.selected_index = 0
+
+        # Get parent container to hide overlay
+        parent = self.parent
+        if parent and hasattr(parent, "hide_menu"):
+            parent.hide_menu()
+
         self.update("")
 
     def _render_menu(self) -> None:
-        """Render the suggestion menu."""
+        """Render the suggestion menu in Claude Code style."""
         if not self.matches:
-            self.styles.display = "none"
             self.update("")
             return
 
-        self.styles.display = "block"
-
-        # Show max 4 items at a time with scrolling
-        max_visible = 4
-        total = len(self.matches)
-
-        # Calculate visible window centered on selected item
-        if total <= max_visible:
-            start = 0
-            end = total
-        else:
-            # Keep selected item visible with context
-            start = max(0, self.selected_index - 1)
-            start = min(start, total - max_visible)
-            end = min(start + max_visible, total)
-
-        visible_matches = self.matches[start:end]
-
         lines = []
 
-        # Show up arrow if there are items above
-        if start > 0:
-            lines.append("[dim #888899]  ▲ more...[/dim #888899]")
-
-        for idx, cmd in enumerate(visible_matches):
-            real_idx = start + idx
-            is_selected = real_idx == self.selected_index
+        for idx, cmd in enumerate(self.matches):
+            is_selected = idx == self.selected_index
             desc = COMMANDS.get(cmd, "")
 
-            # Format: command + description (like Gemini CLI)
-            cmd_display = f"{cmd[1:]:<12}"  # Left-align command without /
+            # Command without the leading /
+            cmd_name = cmd[1:]
+
+            # Format like Claude Code: /command    Description
+            # Use proper spacing to align descriptions
+            cmd_display = f"/{cmd_name:<20}"
 
             if is_selected:
-                # Highlight selected item
-                lines.append(
-                    f"[#E1F7D5 bold]{cmd_display}[/#E1F7D5 bold] [dim]{desc}[/dim]"
-                )
+                # Selected item - highlight with background
+                lines.append(f"[reverse]{cmd_display}[/reverse][dim]{desc}[/dim]")
             else:
-                # Unselected items
+                # Unselected items - subtle gray
                 lines.append(
-                    f"[#DCDCF0]{cmd_display}[/#DCDCF0] [dim #888899]{desc}[/dim #888899]"
+                    f"[dim]{cmd_display}[/dim][dim #6B6F7B]{desc}[/dim #6B6F7B]"
                 )
-
-        # Show down arrow if there are items below
-        if end < total:
-            lines.append("[dim #888899]  ▼ more...[/dim #888899]")
 
         self.update("\n".join(lines))
 
@@ -228,11 +216,16 @@ class FileSaveModal(Container):
 
 
 class AppUICommandSuggestions(Container):
-    """App Command Suggestions Area - Hidden overlay container for floating menu.
+    """App Command Suggestions Area - Floating overlay with dimmed background.
 
-    This container is invisible and doesn't affect layout. It only holds
-    the floating completion menu widget.
+    This container appears as a centered modal overlay when suggestions are shown,
+    with a dimmed background to focus attention on the menu.
     """
+
+    def __init__(self):
+        super().__init__()
+        # Start hidden
+        self.styles.display = "none"
 
     def compose(self) -> ComposeResult:
         """Compose the command suggestions area.
@@ -241,6 +234,14 @@ class AppUICommandSuggestions(Container):
             ComposeResult: The composed widgets for the command suggestions area.
         """
         yield CompletionMenu()
+
+    def show_menu(self) -> None:
+        """Show the overlay menu."""
+        self.styles.display = "block"
+
+    def hide_menu(self) -> None:
+        """Hide the overlay menu."""
+        self.styles.display = "none"
 
 
 class ResponseLoggingArea(Container):
@@ -540,8 +541,8 @@ class AppUI(App):
         yield AppInfo()
         yield AppMainHelp()
         yield ResponseLoggingArea()
+        yield AppUICommandSuggestions()  # Menu above prompt - pushes content up when visible
         yield AppUIPrompt()
-        yield AppUICommandSuggestions()
 
         # File picker modal (initially hidden)
         file_picker = FilePickerModal(id="file_picker_modal")
@@ -576,6 +577,9 @@ class AppUI(App):
 
         # Selected agent for manual routing (None = auto-routing)
         self.selected_agent = None
+
+        # Set focus to prompt area by default
+        self.app_prompt.user_intent_editor.focus()
 
         # File picker state
         self.file_picker_modal = self.query_one("#file_picker_modal", FilePickerModal)
@@ -880,13 +884,14 @@ class AppUI(App):
             self.response_area.scroll_end(animate=True)
 
     async def _render_chunk(self, chunk):
-        """Render a streaming chunk to the UI with progressive updates.
+        """Render a streaming chunk to the UI with professional logging format.
 
         Args:
             chunk: StreamChunk from provider/agent
         """
         chunk_type = chunk.chunk_type
         content = chunk.content
+        metadata = chunk.metadata or {}
 
         # Handle save_prompt specially
         if chunk_type == "save_prompt":
@@ -896,7 +901,7 @@ class AppUI(App):
             save_msg = Static(
                 f"[bold #90EE90]{safe_content}[/bold #90EE90]",
                 markup=True,
-                classes="section-answer",
+                classes="log-section",
             )
             await self.response_view.mount(save_msg)
             self.response_area.scroll_end(animate=True)
@@ -909,41 +914,133 @@ class AppUI(App):
             )
             return
 
-        # Map chunk types to section classes
-        section_map = {
-            "thinking": ("section-thinking", "🧠 THINKING"),
-            "tool_call": ("section-tool", "⚙️  TOOL CALL"),
-            "tool_result": ("section-result", "✅ RESULT"),
-            "text": ("section-answer", "✨ ANSWER"),
-            "error": ("section-error", "❌ ERROR"),
-        }
+        # Route chunk types to appropriate renderer
+        formatted_content = None
 
-        if chunk_type not in section_map:
-            chunk_type = "text"
+        if chunk_type == "system":
+            # System message (agent selection, etc.)
+            formatted_content = LogRenderer.format_system_message(content, metadata)
+            # System messages are standalone, mount new widget
+            msg_widget = Static(formatted_content, markup=True, classes="log-section")
+            await self.response_view.mount(msg_widget)
 
-        section_class, section_header = section_map[chunk_type]
+        elif chunk_type == "thinking":
+            # LLM reasoning phase
+            # Check if we're continuing a thinking section
+            if "thinking" in self.current_sections:
+                # Append to existing thinking content
+                section_data = self.current_sections["thinking"]
+                section_data["content"] += content
+                # Re-render the entire thinking section
+                formatted_content = LogRenderer.format_thinking(section_data["content"])
+                section_data["widget"].update(formatted_content)
+            else:
+                # Start new thinking section
+                formatted_content = LogRenderer.format_thinking(content)
+                section_widget = Static(
+                    formatted_content, markup=True, classes="log-section"
+                )
+                await self.response_view.mount(section_widget)
+                self.current_sections["thinking"] = {
+                    "widget": section_widget,
+                    "content": content,
+                }
 
-        # Get or create section
-        if chunk_type not in self.current_sections:
-            section_widget = Static("", markup=True, classes=section_class)
+        elif chunk_type == "tool_call":
+            # Tool execution start
+            formatted_content = LogRenderer.format_tool_call(content, metadata)
+            section_widget = Static(
+                formatted_content, markup=True, classes="log-section"
+            )
             await self.response_view.mount(section_widget)
-            self.current_sections[chunk_type] = {
+            # Store widget for tool_output continuation
+            self.current_sections["tool"] = {
                 "widget": section_widget,
-                "content": "",
+                "content": formatted_content,
             }
 
-        # Append content to section
-        section_data = self.current_sections[chunk_type]
-        section_data["content"] += content
+        elif chunk_type == "tool_output":
+            # Tool output streaming (continues tool_call box)
+            if "tool" in self.current_sections:
+                section_data = self.current_sections["tool"]
+                # Append output line
+                output_line = LogRenderer.format_tool_output(
+                    content, metadata.get("prefix", "OUTPUT")
+                )
+                section_data["content"] += "\n" + output_line
+                section_data["widget"].update(section_data["content"])
+            else:
+                # Fallback: create standalone output
+                output_line = LogRenderer.format_tool_output(
+                    content, metadata.get("prefix", "OUTPUT")
+                )
+                msg_widget = Static(output_line, markup=True, classes="log-section")
+                await self.response_view.mount(msg_widget)
 
-        # Escape markup characters in content to prevent parsing errors
-        escaped_content = escape(section_data["content"])
+        elif chunk_type == "tool_result":
+            # Tool execution result (closes the box)
+            if "tool" in self.current_sections:
+                section_data = self.current_sections["tool"]
+                # Determine success from metadata
+                success = metadata.get("status") != "failed"
+                # Append result footer
+                result_lines = LogRenderer.format_tool_result(
+                    content, metadata, success
+                )
+                section_data["content"] += "\n" + result_lines
+                section_data["widget"].update(section_data["content"])
+                # Clear tool section (box is closed)
+                del self.current_sections["tool"]
+            else:
+                # Standalone result
+                success = metadata.get("status") != "failed"
+                formatted_content = LogRenderer.format_tool_result(
+                    content, metadata, success
+                )
+                msg_widget = Static(
+                    formatted_content, markup=True, classes="log-section"
+                )
+                await self.response_view.mount(msg_widget)
 
-        # Update widget with header + accumulated content
-        formatted_content = (
-            f"[bold #FFEFD5]{section_header}[/bold #FFEFD5]\n{escaped_content}"
-        )
-        section_data["widget"].update(formatted_content)
+        elif chunk_type == "text":
+            # LLM response text
+            # Check if we're continuing a text section
+            if "text" in self.current_sections:
+                # Append to existing text content
+                section_data = self.current_sections["text"]
+                section_data["content"] += content
+                # Re-render the entire text section
+                formatted_content = LogRenderer.format_text(section_data["content"])
+                section_data["widget"].update(formatted_content)
+            else:
+                # Start new text section
+                formatted_content = LogRenderer.format_text(content)
+                section_widget = Static(
+                    formatted_content, markup=True, classes="log-section"
+                )
+                await self.response_view.mount(section_widget)
+                self.current_sections["text"] = {
+                    "widget": section_widget,
+                    "content": content,
+                }
+
+        elif chunk_type == "error":
+            # Error message
+            formatted_content = LogRenderer.format_error(content, metadata)
+            msg_widget = Static(formatted_content, markup=True, classes="log-section")
+            await self.response_view.mount(msg_widget)
+
+        elif chunk_type == "warning":
+            # Warning message
+            formatted_content = LogRenderer.format_warning(content)
+            msg_widget = Static(formatted_content, markup=True, classes="log-section")
+            await self.response_view.mount(msg_widget)
+
+        elif chunk_type == "info":
+            # Info message
+            formatted_content = LogRenderer.format_info(content)
+            msg_widget = Static(formatted_content, markup=True, classes="log-section")
+            await self.response_view.mount(msg_widget)
 
         # Auto-scroll to latest content
         self.response_area.scroll_end(animate=True)
@@ -1030,30 +1127,62 @@ class AppUI(App):
         self.response_area.scroll_end(animate=True)
 
     async def _show_agent_selector(self) -> None:
-        """Show agent selection UI."""
+        """Show agent selection UI in Claude CLI style."""
         agents = self.orchestrator.list_agents()
 
-        # Create option list with all agents
-        options = [
-            Option(f"{agent['name']} - {agent['description']}", id=agent["name"])
-            for agent in agents
-        ]
+        # Friendly names and concise descriptions
+        agent_display_map = {
+            "remote_connect": {
+                "name": "Remote Exec",
+                "desc": "Connect to servers via SSH and run commands",
+            },
+            "openapi_test_generator": {
+                "name": "API Tester",
+                "desc": "Generate pytest tests from OpenAPI specs",
+            },
+            "log_analyzer": {
+                "name": "Log Analyzer",
+                "desc": "Analyze application and system logs for issues",
+            },
+            "general": {
+                "name": "General",
+                "desc": "General purpose conversational assistant",
+            },
+        }
+
+        # Create option list with clean formatting
+        options = []
+        for agent in agents:
+            backend_name = agent["name"]
+            display_info = agent_display_map.get(
+                backend_name, {"name": backend_name, "desc": agent["description"]}
+            )
+            options.append(
+                Option(
+                    f"[bold]{display_info['name']}[/bold]\n  {display_info['desc']}",
+                    id=backend_name,
+                )
+            )
 
         agent_list = OptionList(*options, id="agent_selector")
-        agent_list.border_title = "Select Agent"
 
         # Show the list in response area
         self.app_info.styles.display = "none"
         self.app_help.styles.display = "none"
         self.response_area.styles.display = "block"
 
-        info_msg = Static(
-            "[bold #87CEEB]🤖 Available Agents:[/bold #87CEEB]\n\nUse arrow keys to navigate, Enter to select, Esc to cancel.",
+        # Header with instruction - clean and minimal like Claude CLI
+        # Store reference to remove later
+        self._agent_selector_header = Static(
+            "[bold #FFFFFF]Select Agent[/bold #FFFFFF]\n\n"
+            "[#888888]↑/↓ to select • Enter: confirm • Esc: cancel[/#888888]",
             markup=True,
         )
-        await self.response_view.mount(info_msg)
+        await self.response_view.mount(self._agent_selector_header)
         await self.response_view.mount(agent_list)
-        self.response_area.scroll_end(animate=True)
+
+        # Scroll to show the new content, but don't animate to prevent jarring movement
+        self.response_area.scroll_end(animate=False)
         agent_list.focus()
 
     async def _show_help(self) -> None:
@@ -1109,16 +1238,39 @@ class AppUI(App):
             # User selected an agent - store for next intent
             selected_agent_id = event.option.id
             if selected_agent_id:
-                await option_list.remove()
-
                 # Store selected agent for manual routing
                 self.selected_agent = selected_agent_id
+
+                # Remove the navigation hints header
+                if hasattr(self, "_agent_selector_header"):
+                    await self._agent_selector_header.remove()
+                    delattr(self, "_agent_selector_header")
+
+                # Remove the option list
+                await option_list.remove()
+
+                # Friendly name mapping
+                friendly_names = {
+                    "remote_connect": "Remote Exec",
+                    "openapi_test_generator": "API Tester",
+                    "log_analyzer": "Log Analyzer",
+                    "general": "General",
+                }
+                display_name = friendly_names.get(selected_agent_id, selected_agent_id)
+
+                # Show confirmation message
                 info_msg = Static(
-                    f"[bold #90EE90]✅ Agent selected:[/bold #90EE90] {escape(selected_agent_id)}\n\n"
-                    "Next intent will be processed by this agent.",
+                    f"[bold #90EE90]✓ Agent selected:[/bold #90EE90] {escape(display_name)}\n\n"
+                    "[dim]Next intent will be processed by this agent.[/dim]",
                     markup=True,
                 )
                 await self.response_view.mount(info_msg)
+
+                # Scroll to show the new message without jumping to top
+                self.response_area.scroll_end(animate=False)
+
+                # Return focus to prompt area
+                self.app_prompt.user_intent_editor.focus()
 
     async def _handle_execute_tests(self) -> None:
         """Handle test execution in Docker sandbox."""
