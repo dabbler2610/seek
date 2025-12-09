@@ -60,7 +60,76 @@ These notes capture how this project is structured and how to be productive quic
 - The help hints (`/help`, `/new`, `/agents`, `ctrl+x` combos) are presentation-only right now; no command handling is implemented yet.
 - No tests currently present; prioritize manual runs via Poetry when modifying UI/CLI behavior.
 
-## Follow this while generating tests, scripts to check issue resolution and summary documents on issue resolution
-- Save tests you generate to project directory `tests`
-- Save all scripts you generate to project directory `tests/scripts`
-- Save all issue resolution documents you generate to project directory `.github/issue_res_docs`
+## File Organization Standards
+
+**CRITICAL: Always follow these conventions for all generated files.**
+
+### Test Files (`tests/`)
+- **Location**: All test files MUST be placed in the `tests/` directory at project root
+- **Naming**: Use descriptive names with `test_` prefix (e.g., `test_log_analyzer.py`, `test_docker_sandbox.py`)
+- **Purpose**: Unit tests, integration tests, validation scripts
+- **Execution**: Run with `poetry run python tests/test_<name>.py` or pytest
+- **Examples**:
+  - `tests/test_log_analyzer.py` - Log analyzer feature tests
+  - `tests/test_openapi_generator.py` - OpenAPI test generation validation
+  - `tests/test_rich_markup.py` - Rich markup escaping verification
+
+### Utility Scripts (`tests/scripts/`)
+- **Location**: All utility/helper scripts MUST be placed in `tests/scripts/`
+- **Naming**: Descriptive action-based names (e.g., `fix_docker_path.sh`, `check_dependencies.py`)
+- **Purpose**: Setup scripts, environment fixes, verification utilities, debugging helpers
+- **Execution**: Make executable with `chmod +x` before running
+- **Examples**:
+  - `tests/scripts/fix_docker_path.sh` - Docker PATH configuration
+  - `tests/scripts/verify_install.py` - Validate Poetry environment
+  - `tests/scripts/check_markup.sh` - Scan for unescaped Rich markup
+
+### Documentation (`..github/issue_res_docs/`)
+- **Location**: All implementation/issue docs MUST be placed in `.github/issue_res_docs/`
+- **Naming**: Use UPPER_SNAKE_CASE for major docs, descriptive names for issues
+- **Purpose**: Issue resolutions, enhancement documentation, implementation notes, technical summaries
+- **Format**: Markdown (.md) with proper structure
+- **Examples**:
+  - `.github/issue_res_docs/LOG_ANALYZER_ENHANCEMENTS.md` - Feature implementation details
+  - `.github/issue_res_docs/DOCKER_VERSION_CONFLICT_FIX.md` - Bug fix documentation
+  - `.github/issue_res_docs/RICH_MARKUP_ESCAPING.md` - Security/stability improvements
+
+### When to Create Each File Type
+
+**Create test file when**:
+- Implementing new agent functionality
+- Adding new tools or utilities
+- Fixing bugs that need regression prevention
+- User requests validation or testing
+
+**Create script file when**:
+- Setting up development environment
+- Fixing system configuration issues
+- Creating debugging/diagnostic utilities
+- Automating repetitive tasks
+
+**Create documentation file when**:
+- Resolving reported issues
+- Implementing new features or enhancements
+- Making architectural changes
+- Completing multi-step implementations
+- User explicitly requests documentation
+
+### Quick Reference
+
+```
+seek/
+├── tests/                          ← All test files here
+│   ├── test_log_analyzer.py
+│   ├── test_openapi_generator.py
+│   └── scripts/                    ← All utility scripts here
+│       ├── fix_docker_path.sh
+│       └── verify_install.py
+├── .github/
+│   └── issue_res_docs/             ← All documentation here
+│       ├── LOG_ANALYZER_ENHANCEMENTS.md
+│       └── DOCKER_VERSION_CONFLICT_FIX.md
+└── src/seekcli/                    ← Source code only
+```
+
+**Remember**: These conventions ensure consistency and maintainability. Always place files in the correct directory when implementing features, fixing issues, or documenting work.
