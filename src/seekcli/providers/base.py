@@ -11,13 +11,34 @@ class StreamChunk:
 
     Attributes:
         content: Text content of the chunk
-        chunk_type: Type of chunk (text, thinking, tool_call, tool_result, error)
-        metadata: Additional metadata (tool name, reasoning, etc.)
+        chunk_type: Type of chunk (system, thinking, tool_call, tool_output, tool_result, text, error, warning, info)
+        metadata: Additional metadata (tool name, operation details, etc.)
         is_final: Whether this is the final chunk
+
+    Chunk Types:
+        - system: System-level messages (agent selection, initialization)
+        - thinking: LLM reasoning/planning phase
+        - tool_call: Tool execution start
+        - tool_output: Tool execution output/logs (streaming)
+        - tool_result: Tool execution completion (success/failure)
+        - text: LLM response content
+        - error: Error messages
+        - warning: Warning messages
+        - info: Informational messages
+        - save_prompt: Special type for file save operations
+
+    Metadata Fields (optional):
+        - operation: str - Operation name (e.g., "docker_exec", "file_read")
+        - status: str - Operation status ("started", "running", "completed", "failed")
+        - tool_name: str - Name of tool being called
+        - duration_ms: int - Operation duration in milliseconds
+        - details: dict - Operation-specific details
+        - agent: str - Agent name
+        - description: str - Operation description
     """
 
     content: str
-    chunk_type: str = "text"  # text, thinking, tool_call, tool_result, error
+    chunk_type: str = "text"
     metadata: Optional[Dict] = None
     is_final: bool = False
 
