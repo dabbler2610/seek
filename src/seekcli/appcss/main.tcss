@@ -58,9 +58,8 @@ AppMainHelp #mainhelp {
 ResponseLoggingArea {
     display: none;
     width: 100%;
-    height: auto;
+    height: 1fr;
     min-height: 10;
-    max-height: 80vh;
     margin: 0 5 2 5;
     padding: 0;
     border: round white;
@@ -68,6 +67,11 @@ ResponseLoggingArea {
     overflow-y: auto;
     scrollbar-size: 1 0;
     scrollbar-color: rgb(220, 163, 163) $screen-bg;
+}
+
+ResponseLoggingArea:focus {
+    /* Prevent scroll-to-top on focus */
+    border: round white;
 }
 
 ResponseLoggingArea #response_view {
@@ -80,6 +84,11 @@ ResponseLoggingArea #response_view {
     content-align: left top;
 }
 
+ResponseLoggingArea #response_view:focus {
+    /* Prevent scroll jump on focus */
+    border: none;
+}
+
 /* User prompt styling - minimal, clean */
 .user-prompt {
     color: #A9A9A9;
@@ -87,61 +96,18 @@ ResponseLoggingArea #response_view {
     padding: 0 1 0 1;
     margin: 0;
     border: round #FFFFFF;
-    width: auto;
+    width: 100%;
     height: auto;
 }
 
-/* LLM response styling - subtle green tint like terminal output */
-.llm-response {
+/* Log section styling - professional terminal-style */
+.log-section {
     color: #F8F8F2;
     background: $screen-bg;
-    padding: 0 0 1 0;
-    margin: 0;
-}
-
-/* Section 1: Thinking - boxed with heading */
-.section-thinking {
-    color: #F8F8F2;
-    background: $screen-bg;
-    padding: 0 0 0 1;
-    margin: 1 0 0 0;
-    border-left: thick #48D1CC;
-}
-
-/* Section 2: Tool calling - boxed with heading */
-.section-tool {
-    color: #F8F8F2;
-    background: $screen-bg;
-    padding: 0 0 0 1;
-    margin: 1 0 0 0;
-    border-left: thick #48D1CC;
-}
-
-/* Section 3: Result received - boxed with heading */
-.section-result {
-    color: #F8F8F2;
-    background: $screen-bg;
-    padding: 0 0 0 1;
-    margin: 1 0 0 0;
-    border-left: thick #48D1CC;
-}
-
-/* Section 4: Final answer - boxed with heading */
-.section-answer {
-    color: #F8F8F2;
-    background: $screen-bg;
-    padding: 0 0 1 1;
-    margin: 1 0 0 0;
-    border-left: thick #48D1CC;
-}
-
-/* Section 5: Error - boxed with heading */
-.section-error {
-    color: #FFB6C6;
-    background: $screen-bg;
-    padding: 0 0 1 1;
-    margin: 1 0 0 0;
-    border-left: thick #FF6B6B;
+    padding: 0;
+    margin: 1 0;
+    width: 100%;
+    height: auto;
 }
 
 /* Bottom Section - Docked to bottom */
@@ -157,7 +123,7 @@ AppUIPrompt {
     border-left: outer rgb(220, 163, 163);
     border-right: outer rgb(220, 163, 163);
     align: center middle;
-    margin: 0 5 5 5;
+    margin: 0 5 2 5;
 }
 
 AppUIPrompt>.promptsymbol {
@@ -178,40 +144,32 @@ AppUIPrompt #user_intent {
     scrollbar-size: 0 0;
 }
 
-AppUICommandSuggestions #suggestion_box {
-    width: auto;
-    height: auto;
-    max-height: 12;
-    max-width: 60;
-    min-width: 40;
-    # margin-left: 5;
-    # margin-bottom: 10;
-    margin: 0;
+/* === 6. App Command Suggestions (Claude Code style - Floating Overlay) === */
+AppUICommandSuggestions {
+    /* Centered floating overlay */
+    layer: overlay;
+    width: 100%;
+    height: 100%;
+    align: center middle;
+    background: rgba(0, 0, 0, 0.6);  /* Dimmed background */
     padding: 0;
-    # layers: overlay;
-
-    /* Match textarea theme with salmon/coral border */
-    background: transparent;
-    border: round rgb(220, 163, 163);
-
-    /* Text styling */
-    text-align: left;
-    color: rgb(220, 220, 240);
+    margin: 0;
 }
 
-AppUICommandSuggestions {
-    dock: bottom;
-    width: auto;
+AppUICommandSuggestions #suggestion_box {
+    /* Clean minimal menu like Claude Code - centered modal */
+    border: thick #6A6A8C;
+    background: #1E1E2E;
+    padding: 2 3;
+    width: 60;
     height: auto;
-    padding: 0;
-    align: left bottom;
-    # background: transparent;
-    margin: 0;
-    # margin-bottom: 8;
-    # layers: overlay;
-    overflow: hidden;
-    # position: absolute;
-    # offset: 0 45;
+    min-height: 5;
+    max-height: 15;
+    color: #DCDCF0;
+    text-align: left;
+    overflow-y: auto;
+    scrollbar-size: 1 0;
+    scrollbar-color: #6A6A8C #1E1E2E;
 }
 
 /* Invisible overlay container for floating menu - kept for backward compatibility */
@@ -369,4 +327,42 @@ FileSaveModal .tree--cursor {
 
 FileSaveModal .tree--highlight {
     background: rgb(68, 71, 90);
+}
+
+/* Agent Selection Menu (Claude CLI style) */
+OptionList {
+    width: 100%;
+    height: auto;
+    max-height: 20;
+    background: $screen-bg;
+    border: none;
+    padding: 0;
+    margin: 1 0;
+}
+
+OptionList:focus {
+    border: none;
+}
+
+OptionList > .option-list--option {
+    /* Individual option styling - clean separation */
+    padding: 1 2;
+    margin: 0 0 1 0;
+    background: rgb(50, 52, 64);
+    color: #DCDCF0;
+    border-left: thick transparent;
+}
+
+OptionList > .option-list--option-hover {
+    /* Hover state - subtle highlight */
+    background: rgb(60, 62, 74);
+    color: #E1F7D5;
+    border-left: thick rgb(100, 163, 163);
+}
+
+OptionList > .option-list--option-highlighted {
+    /* Selected/focused item - clear indicator like Claude CLI */
+    background: rgb(68, 71, 90);
+    color: #E1F7D5;
+    border-left: thick rgb(220, 163, 163);
 }
