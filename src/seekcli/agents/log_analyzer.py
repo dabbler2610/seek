@@ -86,7 +86,7 @@ class LogAnalyzerAgent(BaseAgent):
             StreamChunk: Streaming response with formatted analysis
         """
         yield StreamChunk(
-            content="🔍 Analyzing log file request...",
+            content="Analyzing log file request and extracting file path...",
             chunk_type="thinking",
         )
 
@@ -95,18 +95,27 @@ class LogAnalyzerAgent(BaseAgent):
 
         if not log_file_path:
             yield StreamChunk(
-                content="❌ No log file specified. Please use @ to reference a log file.\n\n"
-                "Example: @./app.log analyze this log\n"
+                content="No log file specified. Please use @ to reference a log file.\\n\\n"
+                "Example: @./app.log analyze this log\\n"
                 "Supported formats: .log, .txt, .out, .err, syslog, etc.",
                 chunk_type="error",
+                metadata={
+                    "operation": "file_extraction",
+                    "details": {"reason": "No file reference found in request"},
+                },
                 is_final=True,
             )
             return
 
         # Check if file exists
         yield StreamChunk(
-            content=f"📖 Reading log file: {log_file_path}",
+            content="Checking file existence and reading metadata...",
             chunk_type="tool_call",
+            metadata={
+                "tool_name": "file_operations",
+                "operation": "file_check",
+                "details": {"file": log_file_path},
+            },
         )
 
         file_check = await self.file_ops.execute(
@@ -115,8 +124,12 @@ class LogAnalyzerAgent(BaseAgent):
 
         if not file_check.success or not file_check.output:
             yield StreamChunk(
-                content=f"❌ Log file not found: {log_file_path}",
+                content=f"File not found: {log_file_path}",
                 chunk_type="error",
+                metadata={
+                    "operation": "file_check",
+                    "details": {"file": log_file_path, "reason": "File does not exist"},
+                },
                 is_final=True,
             )
             return
@@ -125,14 +138,22 @@ class LogAnalyzerAgent(BaseAgent):
         log_format = await self._detect_log_format(log_file_path)
 
         yield StreamChunk(
-            content=f"✅ File loaded\n📋 Detected format: {log_format}",
+            content=f"File loaded successfully. Detected format: {log_format}",
             chunk_type="tool_result",
+            metadata={"status": "completed", "details": {"format": log_format}},
         )
 
         # Parse log file for issues
         yield StreamChunk(
-            content="\n\n🔎 Scanning for errors, warnings, and issues...",
-            chunk_type="thinking",
+            content="Scanning log file for issues...",
+            chunk_type="tool_call",
+            metadata={
+                "tool_name": "log_parser",
+                "operation": "pattern_scan",
+                "details": {
+                    "patterns": "error, warning, timeout, critical, connection"
+                },
+            },
         )
 
         patterns = ["error", "warning", "timeout", "critical", "connection"]
@@ -144,8 +165,12 @@ class LogAnalyzerAgent(BaseAgent):
 
         if not result.success:
             yield StreamChunk(
-                content=f"\n❌ Log parsing failed: {result.error}",
+                content=f"Log parsing failed: {result.error}",
                 chunk_type="error",
+                metadata={
+                    "operation": "pattern_scan",
+                    "details": {"error": result.error},
+                },
                 is_final=True,
             )
             return
@@ -155,9 +180,17 @@ class LogAnalyzerAgent(BaseAgent):
         matches = result.metadata.get("matches", {}) if result.metadata else {}
 
         # Display summary statistics
+        total_matches = summary.get("total_matches", 0)
         yield StreamChunk(
             content=self._format_summary(summary, log_file_path),
             chunk_type="tool_result",
+            metadata={
+                "status": "completed",
+                "details": {
+                    "total_issues": total_matches,
+                    "lines_scanned": summary.get("total_lines", 0),
+                },
+            },
         )
 
         # If issues found, analyze them with LLM
@@ -165,7 +198,7 @@ class LogAnalyzerAgent(BaseAgent):
 
         if total_issues > 0:
             yield StreamChunk(
-                content="\n\n🤖 Analyzing issues and generating recommendations...",
+                content="Analyzing issues and generating recommendations...",
                 chunk_type="thinking",
             )
 
@@ -190,7 +223,7 @@ class LogAnalyzerAgent(BaseAgent):
             ]
 
             yield StreamChunk(
-                content="\n\n## 📊 Analysis Results\n\n",
+                content="\n## Analysis Results\n\n",
                 chunk_type="text",
             )
 
@@ -316,40 +349,40 @@ class LogAnalyzerAgent(BaseAgent):
         path = Path(log_file_path)
         lines = []
 
-        lines.append("\n\n## 📈 Log Summary")
-        lines.append(f"\n**File:** `{path.name}`")
-        lines.append(f"**Location:** `{log_file_path}`")
-        lines.append(f"**Lines Scanned:** {summary.get('lines_scanned', 0)}")
-        lines.append(f"**Total Issues Found:** {summary.get('total_matches', 0)}")
+        lines.append("\n## Log Summary")
+        lines.append(f"\nFile: {path.name}")
+        lines.append(f"Location: {log_file_path}")
+        lines.append(f"Lines Scanned: {summary.get('lines_scanned', 0)}")
+        lines.append(f"Total Issues Found: {summary.get('total_matches', 0)}")
 
         # Pattern breakdown
         patterns = summary.get("patterns", {})
         if any(count > 0 for count in patterns.values()):
-            lines.append("\n**Issue Breakdown:**")
+            lines.append("\nIssue Breakdown:")
             for pattern_name, count in patterns.items():
                 if count > 0:
-                    emoji = self._get_severity_emoji(pattern_name)
-                    lines.append(f"  {emoji} {pattern_name.upper()}: {count}")
+                    indicator = self._get_severity_indicator(pattern_name)
+                    lines.append(f"  {indicator} {pattern_name.upper()}: {count}")
 
         return "\n".join(lines)
 
-    def _get_severity_emoji(self, pattern_name: str) -> str:
-        """Get emoji for issue severity.
+    def _get_severity_indicator(self, pattern_name: str) -> str:
+        """Get status indicator for issue severity.
 
         Args:
             pattern_name: Name of the pattern
 
         Returns:
-            str: Emoji representing severity
+            str: Status indicator for severity
         """
-        emoji_map = {
-            "critical": "🔴",
-            "error": "❌",
-            "warning": "⚠️",
-            "timeout": "⏱️",
-            "connection": "🔌",
+        indicator_map = {
+            "critical": "[CRITICAL]",
+            "error": "[ERROR]",
+            "warning": "[WARN]",
+            "timeout": "[TIMEOUT]",
+            "connection": "[CONN]",
         }
-        return emoji_map.get(pattern_name.lower(), "•")
+        return indicator_map.get(pattern_name.lower(), "[INFO]")
 
     async def _build_analysis_prompt(
         self,
