@@ -174,7 +174,7 @@ Response:"""
             yield StreamChunk(
                 content="Parsing OpenAPI spec...",
                 chunk_type="tool_call",
-                metadata={"tool": "openapi_parser"},
+                metadata={"tool_name": "openapi_parser"},
             )
 
             parse_result = await self.openapi_parser.execute(
@@ -358,7 +358,7 @@ Generate complete, runnable Python code with if __name__ == "__main__" block:"""
         yield StreamChunk(
             content="\n\n🐳 Setting up Docker sandbox...",
             chunk_type="tool_call",
-            metadata={"tool": "docker_sandbox"},
+            metadata={"tool_name": "docker_sandbox"},
         )
 
         try:
