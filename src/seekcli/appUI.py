@@ -1114,7 +1114,7 @@ class AppUI(App):
                 # Store selected agent for manual routing
                 self.selected_agent = selected_agent_id
                 info_msg = Static(
-                    f"[bold #90EE90]✅ Agent selected:[/bold #90EE90] {selected_agent_id}\n\n"
+                    f"[bold #90EE90]✅ Agent selected:[/bold #90EE90] {escape(selected_agent_id)}\n\n"
                     "Next intent will be processed by this agent.",
                     markup=True,
                 )
