@@ -214,20 +214,58 @@ Response:"""
 
 {json.dumps(endpoints[:5], indent=2)}  # First 5 endpoints
 
-Requirements:
+CRITICAL REQUIREMENTS - Tests MUST be executable without failures:
 1. Use pytest and requests library
-2. Include test for each endpoint
-3. Test success cases and error cases
-4. Use fixtures for common setup
-5. Add docstrings
-6. Make tests parametrized where appropriate
+2. Define BASE_URL as a pytest fixture that returns "http://127.0.0.1:8000"
+3. All test functions MUST accept 'client' or 'base_url' fixture parameter
+4. Use @pytest.fixture with proper scope for setup
+5. Include proper error handling - tests should FAIL gracefully, not CRASH
+6. Extract port/host from fixture - NEVER hardcode URLs in test functions
+7. Use parametrized tests with @pytest.mark.parametrize for multiple cases
+8. Add comprehensive docstrings explaining what each test validates
+9. Include both success cases (2xx responses) and error cases (4xx, 5xx)
+10. Validate response structure, status codes, and content types
 
-Generate complete, runnable Python code:"""
+STRUCTURE EXAMPLE:
+```python
+import pytest
+import requests
+
+@pytest.fixture(scope="module")
+def base_url():
+    \"\"\"Base URL for API server.\"\"\"
+    return "http://127.0.0.1:8000"
+
+@pytest.fixture(scope="module")
+def client(base_url):
+    \"\"\"HTTP client with base URL configured.\"\"\"
+    # Return a simple wrapper or just use requests with base_url
+    return requests.Session()
+
+def test_endpoint_name(client, base_url):
+    \"\"\"Test description.\"\"\"
+    response = client.get(f"{{base_url}}/path")
+    assert response.status_code == 200
+```
+
+CRITICAL:
+- ALL tests must use fixtures for base URL (never hardcode "http://127.0.0.1:5000" or any port)
+- ALL tests must have proper try-except or rely on pytest's assertion handling
+- Tests should validate behavior, not crash on connection issues
+- Use parametrize for testing multiple inputs/scenarios
+
+Generate complete, production-ready pytest code:"""
 
             code_gen_messages = [
                 {
                     "role": "system",
-                    "content": "You are an expert Python test engineer. Generate high-quality pytest code.",
+                    "content": (
+                        "You are an expert Python test engineer specializing in API testing. "
+                        "Generate high-quality, production-ready pytest code that follows best practices. "
+                        "Tests MUST be executable and use fixtures for configuration. "
+                        "NEVER hardcode URLs or ports in test functions. "
+                        "All tests must use base_url fixture and proper error handling."
+                    ),
                 },
                 {"role": "user", "content": code_gen_prompt},
             ]
@@ -305,21 +343,45 @@ Generate complete, runnable Python code:"""
 
 {json.dumps(endpoints[:10], indent=2)}
 
-Requirements:
+CRITICAL REQUIREMENTS:
 1. Use Flask framework
-2. Enable CORS for all routes
-3. Return example responses matching the OpenAPI spec
-4. Use appropriate HTTP status codes
-5. Run on port 8000
-6. Include proper error handling
-7. Make responses realistic but simple
+2. Enable CORS for all routes using flask-cors
+3. Return example responses matching the OpenAPI spec schemas
+4. Use appropriate HTTP status codes (200, 201, 400, 404, etc.)
+5. MUST run on port 8000 (use app.run(host='0.0.0.0', port=8000))
+6. Include proper error handling for invalid requests
+7. Make responses realistic but simple (use example data)
+8. Include Content-Type: application/json headers
+9. Support all HTTP methods defined in the spec (GET, POST, PUT, DELETE, etc.)
 
-Generate complete, runnable Python code with if __name__ == "__main__" block:"""
+STRUCTURE EXAMPLE:
+```python
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+
+app = Flask(__name__)
+CORS(app)
+
+@app.route('/path', methods=['GET', 'POST'])
+def endpoint_name():
+    if request.method == 'GET':
+        return jsonify({{"key": "value"}}), 200
+    # ... handle other methods
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=8000, debug=True)
+```
+
+Generate complete, production-ready Flask server code:"""
 
         server_gen_messages = [
             {
                 "role": "system",
-                "content": "You are an expert Flask developer. Generate clean, production-ready server code.",
+                "content": (
+                    "You are an expert Flask developer. Generate clean, production-ready server code. "
+                    "CRITICAL: Server MUST run on port 8000 exactly. "
+                    "Use app.run(host='0.0.0.0', port=8000, debug=True) in __main__ block."
+                ),
             },
             {"role": "user", "content": server_gen_prompt},
         ]
