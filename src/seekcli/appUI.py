@@ -162,6 +162,40 @@ class FilePickerModal(Container):
             yield AllFilesDirectoryTree("./", id="file_tree")
 
 
+class DirectoryPickerModal(Container):
+    """Directory picker modal - centered overlay for selecting save location.
+
+    Similar to FilePickerModal but focused on directory selection and
+    includes filename input for the save operation.
+    """
+
+    def __init__(self, filename: str = "output.py"):
+        """Initialize directory picker.
+
+        Args:
+            filename: Default filename to display
+        """
+        super().__init__()
+        self.filename = filename
+
+    def compose(self) -> ComposeResult:
+        """Compose the directory picker modal.
+
+        Returns:
+            ComposeResult: The composed widgets for the directory picker modal.
+        """
+        # Wrapper container for centered modal
+        with Container(id="dir_picker_container"):
+            yield Static(
+                f"[bold #FFFFFF]📁 Select Save Location[/bold #FFFFFF]\n"
+                f"[#888888]File: {self.filename}[/#888888]\n"
+                "[#888888]↑↓ to navigate • Enter: select • Esc: cancel[/#888888]",
+                id="dir_picker_header",
+            )
+            # Use custom tree that shows all files
+            yield AllFilesDirectoryTree("./", id="dir_tree")
+
+
 class FileSaveModal(Container):
     """File save modal for saving generated content."""
 
@@ -593,6 +627,13 @@ class AppUI(App):
         # File save state
         self.pending_save_content: str | None = None
         self.pending_save_metadata: Dict = {}
+        self.pending_save_filename: str = "output.py"
+        self.current_inline_prompt: Optional[OptionList] = (
+            None  # Track active inline prompt
+        )
+        self.inline_prompt_type: Optional[str] = (
+            None  # 'save_confirm' or 'execute_confirm'
+        )
 
     def show_file_picker(self) -> None:
         """Show the file picker modal."""
@@ -616,6 +657,212 @@ class AppUI(App):
                 self.app_prompt.user_intent_editor.focus()
             except Exception:
                 pass
+
+    async def _show_inline_save_prompt(self) -> None:
+        """Show inline prompt asking if user wants to save the generated file."""
+        # Create prompt message
+        prompt_msg = Static(
+            "\n[bold #87CEEB]? Do you want to save the generated file?[/bold #87CEEB]",
+            markup=True,
+            classes="log-section",
+        )
+        await self.response_view.mount(prompt_msg)
+
+        # Create inline option list
+        option_list = OptionList(
+            Option("YES", id="save_yes"),
+            Option("NO", id="save_no"),
+            id="inline_save_prompt",
+        )
+        option_list.add_class("inline-prompt")
+        await self.response_view.mount(option_list)
+
+        # Store reference and type
+        self.current_inline_prompt = option_list
+        self.inline_prompt_type = "save_confirm"
+
+        # Focus the option list
+        option_list.focus()
+        self.response_area.scroll_end(animate=True)
+
+    async def _show_inline_execute_prompt(self) -> None:
+        """Show inline prompt asking if user wants to execute the tests."""
+        # Create prompt message
+        prompt_msg = Static(
+            "\n[bold #87CEEB]? Would you like to execute the tests?[/bold #87CEEB]",
+            markup=True,
+            classes="log-section",
+        )
+        await self.response_view.mount(prompt_msg)
+
+        # Create inline option list
+        option_list = OptionList(
+            Option("YES", id="execute_yes"),
+            Option("NO", id="execute_no"),
+            id="inline_execute_prompt",
+        )
+        option_list.add_class("inline-prompt")
+        await self.response_view.mount(option_list)
+
+        # Store reference and type
+        self.current_inline_prompt = option_list
+        self.inline_prompt_type = "execute_confirm"
+
+        # Focus the option list
+        option_list.focus()
+        self.response_area.scroll_end(animate=True)
+
+    async def on_option_list_option_selected(
+        self, event: OptionList.OptionSelected
+    ) -> None:
+        """Handle inline prompt option selection."""
+        # Only handle if it's our inline prompt
+        if (
+            not self.current_inline_prompt
+            or event.option_list != self.current_inline_prompt
+        ):
+            # Check if it's agent selection
+            if event.option_list.id == "agent_selector":
+                # Get the agent ID directly from the option (it's stored in the id field)
+                selected_agent_id = event.option.id
+                self.selected_agent = selected_agent_id
+
+                # Map backend name to display name for confirmation
+                agent_display_map = {
+                    "remote_connect": "Remote Exec",
+                    "openapi_test_generator": "API Tester",
+                    "log_analyzer": "Log Analyzer",
+                    "general": "General",
+                }
+                agent_display_name = agent_display_map.get(
+                    selected_agent_id, selected_agent_id
+                )
+
+                # Remove the navigation hints header
+                if hasattr(self, "_agent_selector_header"):
+                    try:
+                        await self._agent_selector_header.remove()
+                        delattr(self, "_agent_selector_header")
+                    except Exception:
+                        pass
+
+                # Remove the agent selector
+                try:
+                    await event.option_list.remove()
+                except Exception:
+                    pass
+
+                # Show confirmation
+                if self.selected_agent:
+                    agent_msg = Static(
+                        f"[bold #90EE90]✓ Agent selected:[/bold #90EE90] {agent_display_name}\n\n"
+                        "[dim]Next intent will be processed by this agent.[/dim]",
+                        markup=True,
+                        classes="log-section",
+                    )
+                    await self.response_view.mount(agent_msg)
+                    self.response_area.scroll_end(animate=False)
+
+                # Return focus to prompt
+                self.app_prompt.user_intent_editor.focus()
+            return
+
+        prompt_type = self.inline_prompt_type
+        option_id = event.option.id
+
+        # Remove the prompt
+        try:
+            await self.current_inline_prompt.remove()
+        except Exception:
+            pass
+
+        self.current_inline_prompt = None
+        self.inline_prompt_type = None
+
+        # Handle based on prompt type
+        if prompt_type == "save_confirm":
+            if option_id == "save_yes":
+                # Show directory picker overlay
+                await self._show_directory_picker()
+            else:
+                # User declined to save
+                decline_msg = Static(
+                    "[dim #A9A9A9]⚠️  Save cancelled[/dim #A9A9A9]",
+                    markup=True,
+                    classes="log-section",
+                )
+                await self.response_view.mount(decline_msg)
+                self.response_area.scroll_end(animate=True)
+
+                # Return focus to prompt
+                self.app_prompt.user_intent_editor.focus()
+
+        elif prompt_type == "execute_confirm":
+            if option_id == "execute_yes":
+                # Execute tests in Docker sandbox
+                await self._execute_saved_tests()
+            else:
+                # User declined to execute
+                decline_msg = Static(
+                    "[dim #A9A9A9]⚠️  Test execution cancelled[/dim #A9A9A9]",
+                    markup=True,
+                    classes="log-section",
+                )
+                await self.response_view.mount(decline_msg)
+                self.response_area.scroll_end(animate=True)
+
+                # Return focus to prompt
+                self.app_prompt.user_intent_editor.focus()
+
+    async def _show_directory_picker(self) -> None:
+        """Show directory picker overlay (centered modal like file picker)."""
+        # Create directory picker modal (similar to FilePickerModal)
+        dir_picker = DirectoryPickerModal(filename=self.pending_save_filename)
+        dir_picker.add_class("directory_picker_instance")
+        await self.mount(dir_picker)
+
+        # Focus the directory tree
+        try:
+            tree = dir_picker.query_one("#dir_tree", AllFilesDirectoryTree)
+            tree.focus()
+        except Exception:
+            pass
+
+    async def _execute_saved_tests(self) -> None:
+        """Execute the saved tests in Docker sandbox."""
+        # Show execution message
+        exec_msg = Static(
+            "\n[bold #87CEEB]🐳 Executing tests in Docker sandbox...[/bold #87CEEB]",
+            markup=True,
+            classes="log-section",
+        )
+        await self.response_view.mount(exec_msg)
+        self.response_area.scroll_end(animate=True)
+
+        # Get server content and requirements from metadata
+        server_content = self.pending_save_metadata.get("server_content", "")
+        requirements = self.pending_save_metadata.get("requirements")
+
+        # Import the agent to access execute method
+        from seekcli.agents.openapi_test_generator import OpenAPITestGeneratorAgent
+
+        agent = OpenAPITestGeneratorAgent()
+
+        # Stream execution results
+        async for chunk in agent.execute_tests_in_sandbox(
+            test_code=self.pending_save_content,
+            server_code=server_content,
+            requirements=requirements,
+        ):
+            await self._render_chunk(chunk)
+
+        # Clear pending data
+        self.pending_save_content = None
+        self.pending_save_metadata = {}
+        self.pending_save_filename = "output.py"
+
+        # Return focus to prompt
+        self.app_prompt.user_intent_editor.focus()
 
     async def _show_file_save_modal(
         self,
@@ -758,6 +1005,18 @@ class AppUI(App):
         Args:
             event: The file selected event
         """
+        # Check if this is from directory picker
+        try:
+            dir_picker = self.query_one(".directory_picker_instance")
+            # If directory picker exists and has our tree, handle directory selection
+            dir_tree = dir_picker.query_one("#dir_tree", AllFilesDirectoryTree)
+            if dir_tree == event.node.tree:
+                await self._handle_directory_selected(event.path)
+                return
+        except Exception:
+            pass
+
+        # Otherwise, handle as file picker (for @ file insertion)
         selected_file = str(event.path)
 
         # Hide the file picker
@@ -784,6 +1043,70 @@ class AppUI(App):
         except Exception:
             pass
 
+    async def _handle_directory_selected(self, path) -> None:
+        """Handle directory selection from directory picker.
+
+        Args:
+            path: Selected directory path
+        """
+        import os
+
+        # Get directory path (if file selected, use parent)
+        if path.is_file():
+            dir_path = path.parent
+        else:
+            dir_path = path
+
+        # Construct full save path
+        full_path = os.path.join(str(dir_path), self.pending_save_filename)
+
+        # Hide directory picker
+        try:
+            dir_picker = self.query_one(".directory_picker_instance")
+            await dir_picker.remove()
+        except Exception:
+            pass
+
+        # Save the file
+        try:
+            if not self.pending_save_content:
+                raise ValueError("No content to save")
+
+            with open(full_path, "w") as f:
+                f.write(self.pending_save_content)
+
+            # Show success message
+            success_msg = Static(
+                f"[bold #90EE90]✅ File saved successfully to:[/bold #90EE90] {escape(full_path)}",
+                markup=True,
+                classes="log-section",
+            )
+            await self.response_view.mount(success_msg)
+            self.response_area.scroll_end(animate=True)
+
+            # Check if this file can be executed (has metadata with execute capability)
+            if self.pending_save_metadata.get("can_execute"):
+                # Ask if user wants to execute
+                await self._show_inline_execute_prompt()
+            else:
+                # Clear pending data and return focus
+                self.pending_save_content = None
+                self.pending_save_metadata = {}
+                self.pending_save_filename = "output.py"
+                self.app_prompt.user_intent_editor.focus()
+
+        except Exception as e:
+            error_msg = Static(
+                f"[bold #FF6B6B]❌ Failed to save file:[/bold #FF6B6B] {escape(str(e))}",
+                markup=True,
+                classes="log-section",
+            )
+            await self.response_view.mount(error_msg)
+            self.response_area.scroll_end(animate=True)
+
+            # Return focus to prompt
+            self.app_prompt.user_intent_editor.focus()
+
     async def on_key(self, event: events.Key) -> None:
         """Handle global key events.
 
@@ -806,6 +1129,49 @@ class AppUI(App):
             self.hide_file_picker()
             event.prevent_default()
             event.stop()
+            return
+
+        # Close directory picker on Escape
+        try:
+            dir_picker = self.query_one(".directory_picker_instance")
+            if event.key == "escape":
+                await dir_picker.remove()
+                # Show cancellation message
+                cancel_msg = Static(
+                    "[dim #A9A9A9]⚠️  Directory selection cancelled[/dim #A9A9A9]",
+                    markup=True,
+                    classes="log-section",
+                )
+                await self.response_view.mount(cancel_msg)
+                self.response_area.scroll_end(animate=True)
+                self.app_prompt.user_intent_editor.focus()
+                event.prevent_default()
+                event.stop()
+                return
+        except Exception:
+            pass
+
+        # Close inline prompts on Escape
+        if self.current_inline_prompt:
+            if event.key == "escape":
+                try:
+                    await self.current_inline_prompt.remove()
+                except Exception:
+                    pass
+                self.current_inline_prompt = None
+                self.inline_prompt_type = None
+                # Show cancellation message
+                cancel_msg = Static(
+                    "[dim #A9A9A9]⚠️  Action cancelled[/dim #A9A9A9]",
+                    markup=True,
+                    classes="log-section",
+                )
+                await self.response_view.mount(cancel_msg)
+                self.response_area.scroll_end(animate=True)
+                self.app_prompt.user_intent_editor.focus()
+                event.prevent_default()
+                event.stop()
+                return
 
     async def on_prompt_text_area_submitted(
         self, event: PromptTextArea.Submitted
@@ -899,23 +1265,15 @@ class AppUI(App):
 
         # Handle save_prompt specially
         if chunk_type == "save_prompt":
-            # Escape the content message for safe display
-            safe_content = escape(content)
-            # Show the save prompt message
-            save_msg = Static(
-                f"[bold #90EE90]{safe_content}[/bold #90EE90]",
-                markup=True,
-                classes="log-section",
+            # Store metadata for the save flow
+            self.pending_save_content = chunk.metadata.get("content", "")
+            self.pending_save_metadata = chunk.metadata or {}
+            self.pending_save_filename = chunk.metadata.get(
+                "default_filename", "output.py"
             )
-            await self.response_view.mount(save_msg)
-            self.response_area.scroll_end(animate=True)
 
-            # Show the file save modal with metadata
-            await self._show_file_save_modal(
-                chunk.metadata.get("content", ""),
-                chunk.metadata.get("default_filename", "output.py"),
-                metadata=chunk.metadata,
-            )
+            # Show inline save confirmation prompt (no success message before saving)
+            await self._show_inline_save_prompt()
             return
 
         # Route chunk types to appropriate renderer
@@ -1007,20 +1365,18 @@ class AppUI(App):
                 await self.response_view.mount(msg_widget)
 
         elif chunk_type == "text":
-            # LLM response text
-            # Check if we're continuing a text section
+            # LLM response text - use plain Static widget without LogRenderer formatting
+            # to avoid Rich markup conflicts with generated code
             if "text" in self.current_sections:
                 # Append to existing text content
                 section_data = self.current_sections["text"]
                 section_data["content"] += content
-                # Re-render the entire text section
-                formatted_content = LogRenderer.format_text(section_data["content"])
-                section_data["widget"].update(formatted_content)
+                # Update with escaped content (no markup formatting needed)
+                section_data["widget"].update(escape(section_data["content"]))
             else:
-                # Start new text section
-                formatted_content = LogRenderer.format_text(content)
+                # Start new text section with plain escaped content
                 section_widget = Static(
-                    formatted_content, markup=True, classes="log-section"
+                    escape(content), markup=False, classes="log-section"
                 )
                 await self.response_view.mount(section_widget)
                 self.current_sections["text"] = {
@@ -1227,54 +1583,6 @@ class AppUI(App):
         help_widget = Static(help_text, markup=True)
         await self.response_view.mount(help_widget)
         self.response_area.scroll_end(animate=True)
-
-    async def on_option_list_option_selected(
-        self, event: OptionList.OptionSelected
-    ) -> None:
-        """Handle selection from OptionList widgets.
-
-        Args:
-            event: The option selected event
-        """
-        option_list = event.option_list
-
-        if option_list.id == "agent_selector":
-            # User selected an agent - store for next intent
-            selected_agent_id = event.option.id
-            if selected_agent_id:
-                # Store selected agent for manual routing
-                self.selected_agent = selected_agent_id
-
-                # Remove the navigation hints header
-                if hasattr(self, "_agent_selector_header"):
-                    await self._agent_selector_header.remove()
-                    delattr(self, "_agent_selector_header")
-
-                # Remove the option list
-                await option_list.remove()
-
-                # Friendly name mapping
-                friendly_names = {
-                    "remote_connect": "Remote Exec",
-                    "openapi_test_generator": "API Tester",
-                    "log_analyzer": "Log Analyzer",
-                    "general": "General",
-                }
-                display_name = friendly_names.get(selected_agent_id, selected_agent_id)
-
-                # Show confirmation message
-                info_msg = Static(
-                    f"[bold #90EE90]✓ Agent selected:[/bold #90EE90] {escape(display_name)}\n\n"
-                    "[dim]Next intent will be processed by this agent.[/dim]",
-                    markup=True,
-                )
-                await self.response_view.mount(info_msg)
-
-                # Scroll to show the new message without jumping to top
-                self.response_area.scroll_end(animate=False)
-
-                # Return focus to prompt area
-                self.app_prompt.user_intent_editor.focus()
 
     async def _handle_execute_tests(self) -> None:
         """Handle test execution in Docker sandbox."""

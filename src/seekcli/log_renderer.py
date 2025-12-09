@@ -96,20 +96,13 @@ class LogRenderer:
         if content and content.strip():
             content_lines.append(escape(content))
 
-        return (
-            "  ["
-            + LogRenderer.COLOR_CONTENT
-            + "]"
-            + "\n  ".join(content_lines)
-            + "[/"
-            + LogRenderer.COLOR_CONTENT
-            + "]\n"
-        )
+        formatted_content = "\n  ".join(content_lines)
+        return f"  [{LogRenderer.COLOR_CONTENT}]{formatted_content}[/{LogRenderer.COLOR_CONTENT}]\n"
 
     @staticmethod
     def format_text(content: str) -> str:
         """Format LLM response text."""
-        return f"[{LogRenderer.COLOR_HEADER}]RESPONSE[/{LogRenderer.COLOR_HEADER}]\n  [{LogRenderer.COLOR_CONTENT}]{content}[/{LogRenderer.COLOR_CONTENT}]\n"
+        return f"[{LogRenderer.COLOR_HEADER}]RESPONSE[/{LogRenderer.COLOR_HEADER}]\n  [{LogRenderer.COLOR_CONTENT}]{escape(content)}[/{LogRenderer.COLOR_CONTENT}]\n"
 
     @staticmethod
     def format_error(content: str, metadata: Optional[Dict] = None) -> str:

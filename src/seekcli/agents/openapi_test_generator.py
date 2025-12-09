@@ -289,21 +289,16 @@ Generate complete, production-ready pytest code:"""
 
             # Generate Flask server from spec
             yield StreamChunk(
-                content="\n\n🔧 Generating Flask server from spec...",
+                content="\n\nGenerating Flask server from spec...",
                 chunk_type="thinking",
             )
 
             server_code = await self._generate_server(endpoints)
 
-            yield StreamChunk(
-                content="Server generated successfully",
-                chunk_type="tool_result",
-            )
-
             # Store both test and server code for potential execution
             # Yield special chunk for save prompt with metadata including execution option
             yield StreamChunk(
-                content="\n\n💾 Tests and server generated successfully!",
+                content="\n",  # Just newline, no premature success message
                 chunk_type="save_prompt",
                 metadata={
                     "content": generated_code,

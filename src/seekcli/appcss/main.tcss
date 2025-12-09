@@ -379,3 +379,106 @@ OptionList > .option-list--option-highlighted {
     color: #E1F7D5;
     border-left: thick rgb(220, 163, 163);
 }
+
+/* Inline Prompt (Gemini CLI style) */
+.inline-prompt {
+    width: auto;
+    max-width: 30;
+    height: auto;
+    max-height: 5;
+    background: $screen-bg;
+    border: none;
+    padding: 0;
+    margin: 1 0 1 4;
+}
+
+.inline-prompt:focus {
+    border: none;
+}
+
+.inline-prompt > .option-list--option {
+    padding: 1 3;
+    margin: 0;
+    background: $screen-bg;
+    color: #87CEEB;
+    border-left: none;
+}
+
+.inline-prompt > .option-list--option-hover {
+    background: $screen-bg;
+    color: #90EE90;
+    border-left: none;
+}
+
+.inline-prompt > .option-list--option-highlighted {
+    background: $screen-bg;
+    color: #90EE90;
+    border-left: thick #90EE90;
+}
+
+/* Directory Picker Modal (centered overlay) */
+DirectoryPickerModal {
+    /* Centered floating overlay with dimmed background */
+    layer: overlay;
+    width: 100%;
+    height: 100%;
+    align: center middle;
+    background: rgba(0, 0, 0, 0.6);  /* Dimmed background */
+    padding: 0;
+    margin: 0;
+}
+
+DirectoryPickerModal #dir_picker_container {
+    /* Modal container - centered */
+    width: 80;
+    height: 30;
+    background: #1E1E2E;
+    border: thick #6A6A8C;
+    padding: 0;
+    margin: 0;
+}
+
+DirectoryPickerModal #dir_picker_header {
+    width: 100%;
+    height: auto;
+    padding: 1 2;
+    background: #1E1E2E;
+    color: #FFFFFF;
+    text-align: center;
+    border-bottom: solid #6A6A8C;
+}
+
+DirectoryPickerModal #dir_tree {
+    width: 100%;
+    height: 1fr;
+    background: #1E1E2E;
+    color: #DCDCF0;
+    border: none;
+    padding: 1;
+    scrollbar-size: 1 0;
+    scrollbar-color: #6A6A8C #1E1E2E;
+}
+
+DirectoryPickerModal #dir_tree:focus {
+    border: none;
+}
+
+/* Directory tree specific styling */
+DirectoryPickerModal DirectoryTree {
+    background: #1E1E2E;
+    color: #DCDCF0;
+}
+
+DirectoryPickerModal Tree {
+    background: #1E1E2E;
+}
+
+DirectoryPickerModal .tree--cursor {
+    background: #6A6A8C;
+    color: #FFFFFF;
+}
+
+DirectoryPickerModal .tree--highlight {
+    background: rgb(68, 71, 90);
+    color: #DCDCF0;
+}
