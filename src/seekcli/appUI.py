@@ -578,7 +578,7 @@ class AppMainHelp(Container):
         """
 
         # Main Help Content
-        help_content = """/help   show help   ctrl+x h\n/new    New Session ctrl+x n\n/agents List Agents ctrl+x a"""
+        help_content = """/help        show help\n/connect     List Providers & Models\n/agents      List Agents"""
 
         # Yield Help Content
         yield Static(help_content, id="mainhelp")
