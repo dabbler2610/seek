@@ -304,7 +304,7 @@ ENTRYPOINT ["/sandbox/entrypoint.sh"]
 set -e
 
 echo "Starting server..."
-python server.py &
+python server.py > /tmp/server.log 2>&1 &
 SERVER_PID=$!
 
 # Wait for server to be ready
@@ -314,6 +314,7 @@ sleep 3
 # Check if server is running
 if ! kill -0 $SERVER_PID 2>/dev/null; then
     echo "ERROR: Server failed to start"
+    cat /tmp/server.log
     exit 1
 fi
 
@@ -326,10 +327,16 @@ pytest test_api.py -v --tb=short
 # Capture test exit code
 TEST_EXIT=$?
 
-# Cleanup
+# Always show server logs
+echo ""
 echo "Stopping server..."
 kill $SERVER_PID 2>/dev/null || true
 wait $SERVER_PID 2>/dev/null || true
+
+echo ""
+echo "=============== Server Logs ==============="
+cat /tmp/server.log 2>/dev/null || echo "No server logs available"
+echo "==========================================="
 
 exit $TEST_EXIT
 """

@@ -383,13 +383,13 @@ OptionList > .option-list--option-highlighted {
 /* Inline Prompt (Gemini CLI style) */
 .inline-prompt {
     width: auto;
-    max-width: 30;
+    max-width: 40;
     height: auto;
-    max-height: 5;
-    background: $screen-bg;
+    max-height: 8;
+    background: transparent;
     border: none;
-    padding: 0;
-    margin: 1 0 1 4;
+    padding: 1 2;
+    margin: 0 0 1 4;
 }
 
 .inline-prompt:focus {
@@ -397,23 +397,146 @@ OptionList > .option-list--option-highlighted {
 }
 
 .inline-prompt > .option-list--option {
-    padding: 1 3;
-    margin: 0;
-    background: $screen-bg;
-    color: #87CEEB;
-    border-left: none;
+    padding: 1 4;
+    margin: 0 1;
+    background: rgba(135, 206, 235, 0.2);
+    color: #FFFFFF;
+    text-style: bold;
+    border: round #87CEEB;
 }
 
 .inline-prompt > .option-list--option-hover {
-    background: $screen-bg;
-    color: #90EE90;
-    border-left: none;
+    background: rgba(144, 238, 144, 0.3);
+    color: #FFFFFF;
+    text-style: bold;
+    border: heavy #90EE90;
 }
 
 .inline-prompt > .option-list--option-highlighted {
+    background: rgba(144, 238, 144, 0.4);
+    color: #FFFFFF;
+    text-style: bold;
+    border: heavy #90EE90;
+}
+
+/* Save Prompt Modal (floating overlay like command menu) */
+SavePromptModal {
+    layer: overlay;
+    width: 100%;
+    height: 100%;
+    align: center middle;
+    background: rgba(0, 0, 0, 0.7);  /* Dimmed/blurred background */
+    padding: 0;
+    margin: 0;
+}
+
+SavePromptModal #save_prompt_container {
+    /* Centered options box containing header + tips + buttons */
+    width: 80;
+    height: auto;
+    background: #1E1E2E;
+    border: thick #6A6A8C;
+    padding: 2 3;
+    align: center middle;
+}
+
+SavePromptModal #save_prompt_header {
+    width: 100%;
+    height: auto;
+    text-align: center;
+    margin: 0 0 2 0;
+}
+
+SavePromptModal #save_prompt_buttons {
+    width: 100%;
+    margin: 0;
+    height: auto;
+    align-horizontal: center;
+    align-vertical: middle;
+    content-align: center middle;
+}
+
+SavePromptModal #save_yes_btn,
+SavePromptModal #save_no_btn {
+    padding: 1 3;
+    margin: 0 1;
     background: $screen-bg;
-    color: #90EE90;
-    border-left: thick #90EE90;
+    color: #FFFFFF;
+    border: round #6A6A8C;
+    min-width: 20;
+}
+
+SavePromptModal #save_no_btn {
+    border: round #666666;
+}
+
+SavePromptModal #save_yes_btn.-focus,
+SavePromptModal #save_yes_btn:hover,
+SavePromptModal #save_no_btn.-focus,
+SavePromptModal #save_no_btn:hover {
+    background: $screen-bg;
+    color: #FFFFFF;
+    text-style: bold;
+}
+
+/* Execute Prompt Modal (floating overlay like command menu) */
+ExecutePromptModal {
+    layer: overlay;
+    width: 100%;
+    height: 100%;
+    align: center middle;
+    background: rgba(0, 0, 0, 0.7);  /* Dimmed/blurred background */
+    padding: 0;
+    margin: 0;
+}
+
+ExecutePromptModal #execute_prompt_container {
+    /* Centered options box containing header + tips + buttons */
+    width: 80;
+    height: auto;
+    background: #1E1E2E;
+    border: thick #6A6A8C;
+    padding: 2 3;
+    align: center middle;
+}
+
+ExecutePromptModal #execute_prompt_header {
+    width: 100%;
+    height: auto;
+    text-align: center;
+    margin: 0 0 2 0;
+}
+
+ExecutePromptModal #execute_prompt_buttons {
+    width: 100%;
+    margin: 0;
+    height: auto;
+    align-horizontal: center;
+    align-vertical: middle;
+    content-align: center middle;
+}
+
+ExecutePromptModal #execute_yes_btn,
+ExecutePromptModal #execute_no_btn {
+    padding: 1 3;
+    margin: 0 1;
+    background: $screen-bg;
+    color: #FFFFFF;
+    border: round #6A6A8C;
+    min-width: 20;
+}
+
+ExecutePromptModal #execute_no_btn {
+    border: round #666666;
+}
+
+ExecutePromptModal #execute_yes_btn.-focus,
+ExecutePromptModal #execute_yes_btn:hover,
+ExecutePromptModal #execute_no_btn.-focus,
+ExecutePromptModal #execute_no_btn:hover {
+    background: $screen-bg;
+    color: #FFFFFF;
+    text-style: bold;
 }
 
 /* Directory Picker Modal (centered overlay) */
