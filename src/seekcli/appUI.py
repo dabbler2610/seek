@@ -194,6 +194,22 @@ class ExecutePromptModal(Container):
                 yield Button("NO - Skip execution", id="execute_no_btn")
 
 
+class CommandExecutePromptModal(Container):
+    """Floating overlay modal for SSH command execution confirmation."""
+
+    def compose(self) -> ComposeResult:
+        """Compose the command execute prompt modal."""
+        with Container(id="command_prompt_container"):
+            yield Static(
+                "[bold #FFFFFF]⚠️  Command to be Executed[/bold #FFFFFF]\n"
+                "[#888888]Press TAB to navigate • Enter: select • Esc: cancel[/#888888]",
+                id="command_prompt_header",
+            )
+            with Horizontal(id="command_prompt_buttons"):
+                yield Button("YES - Execute command", id="command_yes_btn")
+                yield Button("NO - Cancel", id="command_no_btn")
+
+
 class DirectoryPickerModal(Container):
     """Directory picker modal - centered overlay for selecting save location.
 
@@ -666,6 +682,13 @@ class AppUI(App):
         self.pending_save_metadata: Dict = {}
         self.pending_save_filename: str = "output.py"
 
+        # Command execution state
+        self.pending_command_metadata: Dict = {}
+        self.pending_command: str = ""
+        self.pending_command_host: str = ""
+        self.pending_command_username: str = ""
+        self.is_dangerous_command: bool = False
+
     def show_file_picker(self) -> None:
         """Show the file picker modal."""
         if not self.file_picker_active:
@@ -703,6 +726,35 @@ class AppUI(App):
         await self.mount(modal)
         # Focus the YES button by default
         yes_button = modal.query_one("#execute_yes_btn", Button)
+        yes_button.focus()
+
+    async def _show_command_prompt_modal(self) -> None:
+        """Show floating overlay modal asking if user wants to execute the SSH command."""
+        modal = CommandExecutePromptModal()
+        await self.mount(modal)
+
+        # Update header with command details
+        header = modal.query_one("#command_prompt_header", Static)
+        command = self.pending_command
+        host = self.pending_command_host
+        username = self.pending_command_username
+        is_dangerous = self.is_dangerous_command
+
+        # Format header with command preview
+        warning = ""
+        if is_dangerous:
+            warning = "[bold #FF5555]⚠️ WARNING: This command may be dangerous![/bold #FF5555]\n"
+
+        header.update(
+            f"{warning}"
+            f"[bold #FFFFFF]Command to be Executed:[/bold #FFFFFF]\n"
+            f"[#90EE90]{command}[/#90EE90]\n\n"
+            f"[#888888]Host: {username}@{host}[/#888888]\n"
+            f"[#888888]Press TAB to navigate • Enter: select • Esc: cancel[/#888888]"
+        )
+
+        # Focus the YES button by default
+        yes_button = modal.query_one("#command_yes_btn", Button)
         yes_button.focus()
 
     async def _save_to_default_location(self) -> tuple[bool, str]:
@@ -923,6 +975,45 @@ class AppUI(App):
         # Return focus to prompt
         self.app_prompt.user_intent_editor.focus()
 
+    async def _execute_ssh_command(self) -> None:
+        """Execute the SSH command after user confirmation."""
+        await self._log_message("🔌 Executing SSH command...", "info")
+
+        # Import the remote connect agent
+        from seekcli.agents.remote_connect import RemoteConnectAgent
+
+        agent = RemoteConnectAgent()
+
+        # Get command execution parameters
+        command = self.pending_command_metadata.get("command", "")
+        host = self.pending_command_metadata.get("host", "")
+        username = self.pending_command_metadata.get("username", "")
+        password = self.pending_command_metadata.get("password")
+        private_key_path = self.pending_command_metadata.get("private_key_path")
+        port = self.pending_command_metadata.get("port", 22)
+
+        # Stream execution results
+        if command and host and username:
+            async for chunk in agent.execute_command(
+                command=command,
+                host=host,
+                username=username,
+                password=password,
+                private_key_path=private_key_path,
+                port=port,
+            ):
+                await self._render_chunk(chunk)
+
+        # Clear pending data
+        self.pending_command_metadata = {}
+        self.pending_command = ""
+        self.pending_command_host = ""
+        self.pending_command_username = ""
+        self.is_dangerous_command = False
+
+        # Return focus to prompt
+        self.app_prompt.user_intent_editor.focus()
+
     async def _show_file_save_modal(
         self,
         content: str,
@@ -1024,6 +1115,25 @@ class AppUI(App):
             else:
                 await self._log_message(
                     "⚠️  User doesn't want to run the test. Test Execution is cancelled",
+                    "warning",
+                )
+                self.app_prompt.user_intent_editor.focus()
+            return
+
+        # Command execution prompt buttons
+        if button_id in {"command_yes_btn", "command_no_btn"}:
+            # Remove the command prompt modal if present
+            try:
+                cmd_modal = self.query_one(CommandExecutePromptModal)
+                await cmd_modal.remove()
+            except Exception:
+                pass
+
+            if button_id == "command_yes_btn":
+                await self._execute_ssh_command()
+            else:
+                await self._log_message(
+                    "⚠️  Command execution cancelled by user",
                     "warning",
                 )
                 self.app_prompt.user_intent_editor.focus()
@@ -1292,6 +1402,19 @@ class AppUI(App):
 
             # Show save prompt modal
             await self._show_save_prompt_modal()
+            return
+
+        # Handle command_prompt for SSH command confirmation
+        if chunk_type == "command_prompt":
+            # Store metadata for command execution
+            self.pending_command_metadata = chunk.metadata or {}
+            self.pending_command = chunk.metadata.get("command", "")
+            self.pending_command_host = chunk.metadata.get("host", "")
+            self.pending_command_username = chunk.metadata.get("username", "")
+            self.is_dangerous_command = chunk.metadata.get("is_dangerous", False)
+
+            # Show command execution prompt modal
+            await self._show_command_prompt_modal()
             return
 
         # Route chunk types to appropriate renderer

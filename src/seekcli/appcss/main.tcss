@@ -544,6 +544,67 @@ ExecutePromptModal #execute_no_btn:hover {
     text-style: bold;
 }
 
+/* Command Execute Prompt Modal (floating overlay for SSH command confirmation) */
+CommandExecutePromptModal {
+    layer: overlay;
+    width: 100%;
+    height: 100%;
+    align: center middle;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+}
+
+CommandExecutePromptModal #command_prompt_container {
+    /* Centered options box containing header + command preview + buttons */
+    width: 80;
+    height: auto;
+    background: transparent;
+    border: round rgb(220, 163, 163);
+    padding: 0;
+    margin: 0;
+    align: center middle;
+}
+
+CommandExecutePromptModal #command_prompt_header {
+    width: 100%;
+    height: auto;
+    text-align: center;
+    margin: 0 0 2 0;
+}
+
+CommandExecutePromptModal #command_prompt_buttons {
+    width: 100%;
+    margin: 0;
+    height: auto;
+    align-horizontal: center;
+    align-vertical: middle;
+    content-align: center middle;
+}
+
+CommandExecutePromptModal #command_yes_btn,
+CommandExecutePromptModal #command_no_btn {
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: #FFFFFF;
+    border: round rgb(220, 163, 163);
+    min-width: 20;
+}
+
+CommandExecutePromptModal #command_no_btn {
+    border: round rgb(220, 163, 163);
+}
+
+CommandExecutePromptModal #command_yes_btn.-focus,
+CommandExecutePromptModal #command_yes_btn:hover,
+CommandExecutePromptModal #command_no_btn.-focus,
+CommandExecutePromptModal #command_no_btn:hover {
+    background: transparent;
+    color: #FFFFFF;
+    text-style: bold;
+}
+
 /* Directory Picker Modal (centered overlay) */
 DirectoryPickerModal {
     /* Centered floating overlay with dimmed background */
