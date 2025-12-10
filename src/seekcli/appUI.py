@@ -649,6 +649,11 @@ class AppUI(App):
         # Selected agent for manual routing (None = auto-routing)
         self.selected_agent = None
 
+        # Selected provider and model for LLM backend
+        self.selected_provider: Optional[str] = None
+        self.selected_model: Optional[str] = None
+        self._provider_availability: Dict[str, bool] = {}
+
         # Set focus to prompt area by default
         self.app_prompt.user_intent_editor.focus()
 
@@ -764,9 +769,87 @@ class AppUI(App):
     async def on_option_list_option_selected(
         self, event: OptionList.OptionSelected
     ) -> None:
-        """Handle option selection for agent selector."""
-        # Only handle agent selector OptionList; save/execute prompts use buttons
-        if event.option_list.id == "agent_selector":
+        """Handle option selection for agent, provider, and model selectors."""
+
+        # Handle provider selection
+        if event.option_list.id == "provider_selector":
+            selected_provider = event.option.id
+
+            # Check if provider is available
+            is_available = self._provider_availability.get(selected_provider, False)
+
+            if not is_available:
+                # Show "coming soon" message and keep menu open
+                coming_soon_msg = Static(
+                    f"[bold #FFA500]⏳ {selected_provider} is coming soon![/bold #FFA500]\n\n"
+                    "[dim]This provider will be available in a future update.\nPlease select another provider.[/dim]",
+                    markup=True,
+                    classes="log-section",
+                )
+                await self.response_view.mount(coming_soon_msg)
+                self.response_area.scroll_end(animate=False)
+                # Keep focus on the provider list
+                event.option_list.focus()
+                return
+
+            # Store selected provider
+            self.selected_provider = selected_provider
+
+            # Remove the provider selector header
+            if hasattr(self, "_provider_selector_header"):
+                try:
+                    await self._provider_selector_header.remove()
+                    delattr(self, "_provider_selector_header")
+                except Exception:
+                    pass
+
+            # Remove the provider selector
+            try:
+                await event.option_list.remove()
+            except Exception:
+                pass
+
+            # Show model selector
+            await self._show_model_selector(selected_provider)
+            return
+
+        # Handle model selection
+        elif event.option_list.id == "model_selector":
+            selected_model = event.option.id
+            self.selected_model = selected_model
+
+            # Remove the model selector header
+            if hasattr(self, "_model_selector_header"):
+                try:
+                    await self._model_selector_header.remove()
+                    delattr(self, "_model_selector_header")
+                except Exception:
+                    pass
+
+            # Remove the model selector
+            try:
+                await event.option_list.remove()
+            except Exception:
+                pass
+
+            # Show confirmation
+            confirmation_msg = Static(
+                f"[bold #90EE90]✓ Provider configured:[/bold #90EE90]\n\n"
+                f"  Provider: {self.selected_provider}\n"
+                f"  Model: {selected_model}\n\n"
+                "[dim]Ready to process your requests.[/dim]",
+                markup=True,
+                classes="log-section",
+            )
+            await self.response_view.mount(confirmation_msg)
+            self.response_area.scroll_end(animate=False)
+
+            # Return focus to prompt
+            self.app_prompt.user_intent_editor.focus()
+            return
+
+        # Handle agent selection
+        elif event.option_list.id == "agent_selector":
             # Get the agent ID directly from the option (it's stored in the id field)
             selected_agent_id = event.option.id
             self.selected_agent = selected_agent_id
@@ -1387,39 +1470,138 @@ class AppUI(App):
             self.response_area.scroll_end(animate=True)
 
     async def _show_provider_info(self) -> None:
-        """Show provider information."""
+        """Show interactive provider selector."""
         providers = list_providers()
 
-        # Check availability of each provider
-        provider_status = []
-        for provider_name in providers:
+        # Check availability and build provider options
+        provider_options = []
+        self._provider_availability = {}  # Store availability status
+
+        # Provider display names
+        provider_display_map = {
+            "ollama": "Ollama",
+            "openai": "OpenAI",
+            "google": "Google",
+            "xai": "xAI",
+            "brainspark": "brAInspark",
+        }
+
+        # Define all providers we want to show (registered + dummy)
+        all_providers_order = ["ollama", "brainspark", "openai", "google", "xai"]
+
+        for provider_name in all_providers_order:
             try:
-                provider = get_provider(provider_name)
-                is_available = await provider.is_available()
-                status = "✅ Available" if is_available else "❌ Unavailable"
-                model = provider.get_model_name()
-                provider_status.append(
-                    f"  {provider_name:15} - {status:15} Model: {model}"
-                )
+                # Check if provider is actually registered
+                if provider_name in providers:
+                    provider = get_provider(provider_name)
+                    is_available = await provider.is_available()
+                    self._provider_availability[provider_name] = is_available
+
+                    display_name = provider_display_map.get(
+                        provider_name, provider_name
+                    )
+
+                    if is_available:
+                        model = provider.get_model_name()
+                        status_icon = "✅"
+                        status_text = f"Available • Model: {model}"
+                    else:
+                        status_icon = "⏳"
+                        status_text = "Coming soon"
+
+                    provider_options.append(
+                        Option(
+                            f"{status_icon} [bold]{display_name}[/bold]\n  {status_text}",
+                            id=provider_name,
+                        )
+                    )
+                else:
+                    # Dummy provider - not registered yet
+                    self._provider_availability[provider_name] = False
+                    display_name = provider_display_map.get(
+                        provider_name, provider_name
+                    )
+                    provider_options.append(
+                        Option(
+                            f"🔒 [bold]{display_name}[/bold]\n  Coming soon",
+                            id=provider_name,
+                        )
+                    )
             except Exception as e:
-                provider_status.append(
-                    f"  {provider_name:15} - ❌ Error: {escape(str(e))}"
+                self._provider_availability[provider_name] = False
+                display_name = provider_display_map.get(provider_name, provider_name)
+                provider_options.append(
+                    Option(
+                        f"❌ [bold]{display_name}[/bold]\n  Error: {escape(str(e))}",
+                        id=provider_name,
+                    )
                 )
 
-        info_text = (
-            "[bold #87CEEB]📡 LLM Providers:[/bold #87CEEB]\n\n"
-            + "\n".join(provider_status)
-            + "\n\n[dim]Note: Provider selection will be available in a future update.[/dim]"
-        )
+        provider_list = OptionList(*provider_options, id="provider_selector")
 
-        # Show the info in response area
+        # Show the list in response area
         self.app_info.styles.display = "none"
         self.app_help.styles.display = "none"
         self.response_area.styles.display = "block"
 
-        info_msg = Static(info_text, markup=True)
-        await self.response_view.mount(info_msg)
-        self.response_area.scroll_end(animate=True)
+        # Header with instruction
+        self._provider_selector_header = Static(
+            "[bold #FFFFFF]Select LLM Provider[/bold #FFFFFF]\n\n"
+            "[#888888]↑/↓ to select • Enter: confirm • Esc: cancel[/#888888]",
+            markup=True,
+        )
+        await self.response_view.mount(self._provider_selector_header)
+        await self.response_view.mount(provider_list)
+
+        # Scroll to show the new content
+        self.response_area.scroll_end(animate=False)
+        provider_list.focus()
+
+    async def _show_model_selector(self, provider_name: str) -> None:
+        """Show model selector for the chosen provider.
+
+        Args:
+            provider_name: The selected provider name
+        """
+        try:
+            provider = get_provider(provider_name)
+
+            # For now, we only support Ollama with one model
+            # In future, this can be extended to list all available models
+            model_name = provider.get_model_name()
+
+            model_options = [
+                Option(
+                    f"[bold]{model_name}[/bold]\n  Current active model",
+                    id=model_name,
+                )
+            ]
+
+            model_list = OptionList(*model_options, id="model_selector")
+
+            # Header with instruction
+            self._model_selector_header = Static(
+                f"[bold #FFFFFF]Select Model for {provider_name}[/bold #FFFFFF]\n\n"
+                "[#888888]↑/↓ to select • Enter: confirm • Esc: cancel[/#888888]",
+                markup=True,
+            )
+            await self.response_view.mount(self._model_selector_header)
+            await self.response_view.mount(model_list)
+
+            # Scroll to show the new content
+            self.response_area.scroll_end(animate=False)
+            model_list.focus()
+
+        except Exception as e:
+            # Show error if model listing fails
+            error_msg = Static(
+                f"[bold #FF6B6B]❌ Error loading models:[/bold #FF6B6B] {escape(str(e))}",
+                markup=True,
+                classes="log-section",
+            )
+            await self.response_view.mount(error_msg)
+            self.response_area.scroll_end(animate=False)
+            self.app_prompt.user_intent_editor.focus()
 
     async def _show_agent_selector(self) -> None:
         """Show agent selection UI in Claude CLI style."""
