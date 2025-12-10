@@ -3,7 +3,7 @@ name = "seekcli"
 version = "0.1.0"
 description = "An Agentic AI Ecosystem in your Terminal"
 authors = [{ name = "Hiran Das", email = "dabbler2610@proton.me" }]
-license = { text = "MIT" }
+license = { file = "LICENSE" }
 readme = "README.md"
 requires-python = ">=3.10,<4.0"
 dependencies = [

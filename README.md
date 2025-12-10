@@ -13,6 +13,23 @@
 
 ---
 
+## 📸 Screenshots
+
+<div align="center">
+
+### Main Interface
+![SEEK CLI Main Interface](seek-cli_UI_1.png)
+
+### Command Window
+![SEEK CLI Streaming](seek-cli_UI_2.png)
+
+### Agent Selection
+![SEEK CLI Agent Selection](seek-cli_UI_3.png)
+
+</div>
+
+---
+
 ## ⚠️ Special Note
 
 🎉 **This project was completely vibe-coded for a Hackathon!** 🎉
