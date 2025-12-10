@@ -1,0 +1,24 @@
+openapi: 3.0.0
+info:
+  title: Hello World API
+  description: A simple API that returns a "Hello World" message.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/v1
+    description: Local development server
+paths:
+  /hello:
+    get:
+      summary: Get a greeting message
+      operationId: getHelloWorld
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Hello World!
