@@ -427,7 +427,8 @@ SavePromptModal {
     width: 100%;
     height: 100%;
     align: center middle;
-    background: rgba(0, 0, 0, 0.7);  /* Dimmed/blurred background */
+    background: transparent;
+     /* Dimmed/blurred background */
     padding: 0;
     margin: 0;
 }
@@ -436,8 +437,8 @@ SavePromptModal #save_prompt_container {
     /* Centered options box containing header + tips + buttons */
     width: 80;
     height: auto;
-    background: #1E1E2E;
-    border: round #6A6A8C;
+    background: transparent;
+    border: round rgb(220, 163, 163);
     padding: 0;
     margin: 0;
     align: center middle;
@@ -465,12 +466,12 @@ SavePromptModal #save_no_btn {
     margin: 0;
     background: transparent;
     color: #FFFFFF;
-    border: round #6A6A8C;
+    border: round rgb(220, 163, 163);
     min-width: 20;
 }
 
 SavePromptModal #save_no_btn {
-    border: round #6A6A8C;
+    border: round rgb(220, 163, 163);
 }
 
 SavePromptModal #save_yes_btn.-focus,
@@ -488,7 +489,7 @@ ExecutePromptModal {
     width: 100%;
     height: 100%;
     align: center middle;
-    background: rgba(0, 0, 0, 0.7);  /* Dimmed/blurred background */
+    background: transparent;
     padding: 0;
     margin: 0;
 }
@@ -497,8 +498,8 @@ ExecutePromptModal #execute_prompt_container {
     /* Centered options box containing header + tips + buttons */
     width: 80;
     height: auto;
-    background: #1E1E2E;
-    border: round #6A6A8C;
+    background: transparent;
+    border: round rgb(220, 163, 163);
     padding: 0;
     margin: 0;
     align: center middle;
@@ -526,12 +527,12 @@ ExecutePromptModal #execute_no_btn {
     margin: 0;
     background: transparent;
     color: #FFFFFF;
-    border: round #6A6A8C;
+    border: round rgb(220, 163, 163);
     min-width: 20;
 }
 
 ExecutePromptModal #execute_no_btn {
-    border: round #6A6A8C;
+    border: round rgb(220, 163, 163);
 }
 
 ExecutePromptModal #execute_yes_btn.-focus,
