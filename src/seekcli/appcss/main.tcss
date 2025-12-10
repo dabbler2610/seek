@@ -65,8 +65,10 @@ ResponseLoggingArea {
     border: round white;
     background: $screen-bg;
     overflow-y: auto;
-    scrollbar-size: 1 0;
-    scrollbar-color: rgb(220, 163, 163) $screen-bg;
+    scrollbar-size: 0 1;
+    scrollbar-color: rgb(220, 163, 163);
+    scrollbar-color-hover: rgb(255, 255, 255);
+    scrollbar-color-active: rgb(255, 255, 255);
 }
 
 ResponseLoggingArea:focus {
@@ -435,8 +437,9 @@ SavePromptModal #save_prompt_container {
     width: 80;
     height: auto;
     background: #1E1E2E;
-    border: thick #6A6A8C;
-    padding: 2 3;
+    border: round #6A6A8C;
+    padding: 0;
+    margin: 0;
     align: center middle;
 }
 
@@ -458,23 +461,23 @@ SavePromptModal #save_prompt_buttons {
 
 SavePromptModal #save_yes_btn,
 SavePromptModal #save_no_btn {
-    padding: 1 3;
-    margin: 0 1;
-    background: $screen-bg;
+    padding: 0;
+    margin: 0;
+    background: transparent;
     color: #FFFFFF;
     border: round #6A6A8C;
     min-width: 20;
 }
 
 SavePromptModal #save_no_btn {
-    border: round #666666;
+    border: round #6A6A8C;
 }
 
 SavePromptModal #save_yes_btn.-focus,
 SavePromptModal #save_yes_btn:hover,
 SavePromptModal #save_no_btn.-focus,
 SavePromptModal #save_no_btn:hover {
-    background: $screen-bg;
+    background: transparent;
     color: #FFFFFF;
     text-style: bold;
 }
@@ -495,8 +498,9 @@ ExecutePromptModal #execute_prompt_container {
     width: 80;
     height: auto;
     background: #1E1E2E;
-    border: thick #6A6A8C;
-    padding: 2 3;
+    border: round #6A6A8C;
+    padding: 0;
+    margin: 0;
     align: center middle;
 }
 
@@ -518,23 +522,23 @@ ExecutePromptModal #execute_prompt_buttons {
 
 ExecutePromptModal #execute_yes_btn,
 ExecutePromptModal #execute_no_btn {
-    padding: 1 3;
-    margin: 0 1;
-    background: $screen-bg;
+    padding: 0;
+    margin: 0;
+    background: transparent;
     color: #FFFFFF;
     border: round #6A6A8C;
     min-width: 20;
 }
 
 ExecutePromptModal #execute_no_btn {
-    border: round #666666;
+    border: round #6A6A8C;
 }
 
 ExecutePromptModal #execute_yes_btn.-focus,
 ExecutePromptModal #execute_yes_btn:hover,
 ExecutePromptModal #execute_no_btn.-focus,
 ExecutePromptModal #execute_no_btn:hover {
-    background: $screen-bg;
+    background: transparent;
     color: #FFFFFF;
     text-style: bold;
 }

@@ -170,7 +170,7 @@ class SavePromptModal(Container):
         with Container(id="save_prompt_container"):
             yield Static(
                 "[bold #FFFFFF]💾 Do you want to save the generated test?[/bold #FFFFFF]\n"
-                "[#888888]↑↓ to navigate • Enter: select • Esc: cancel[/#888888]",
+                "[#888888]Press TAB to navigate • Enter: select • Esc: cancel[/#888888]",
                 id="save_prompt_header",
             )
             with Horizontal(id="save_prompt_buttons"):
@@ -186,7 +186,7 @@ class ExecutePromptModal(Container):
         with Container(id="execute_prompt_container"):
             yield Static(
                 "[bold #FFFFFF]🚀 Do you want to run the recently saved test?[/bold #FFFFFF]\n"
-                "[#888888]↑↓ to navigate • Enter: select • Esc: cancel[/#888888]",
+                "[#888888]Press TAB to navigate to navigate • Enter: select • Esc: cancel[/#888888]",
                 id="execute_prompt_header",
             )
             with Horizontal(id="execute_prompt_buttons"):
