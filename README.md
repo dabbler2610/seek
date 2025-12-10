@@ -546,7 +546,7 @@ This project is open source and welcomes contributions from the community!
 
 ### Core Team (AgentX)
 
-- Hiran Das ([@dabbler2610](https://github.com/dabbler2610))
+- Hiran Das ([@hirandas2610](https://github.com/hirandas2610)) aka ([@dabbler2610](https://github.com/dabbler2610))
 - Samiksha Kombe ([@samiksha-kombe](https://github.com/samiksha-kombe)) - Agent Development
 - Sushmita Das Sharma ([@sushmitadassharma](https://github.com/sushmitadassharma)) - UI/UX Design
 - Azeem ([@Azzy3267](https://github.com/Azzy3267)) - Testing & QA

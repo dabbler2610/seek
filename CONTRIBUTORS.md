@@ -6,7 +6,7 @@ This file acknowledges all contributors to the SEEK CLI project.
 
 These individuals created SEEK CLI during a hackathon and form the founding team:
 
-- **Hiran Das** ([@dabbler2610](https://github.com/dabbler2610))
+- **Hiran Das** ([@hirandas2610](https://github.com/hirandas2610)) aka ([@dabbler2610](https://github.com/dabbler2610))
   - Core architecture and orchestrator design
   - Agent system implementation
   - Provider integrations (Ollama)
