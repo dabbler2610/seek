@@ -13,23 +13,6 @@
 
 ---
 
-## 📸 Screenshots
-
-<div align="center">
-
-### Main Interface
-![SEEK CLI Main Interface](seek-cli_UI_1.png)
-
-### Command Window
-![SEEK CLI Streaming](seek-cli_UI_2.png)
-
-### Agent Selection
-![SEEK CLI Agent Selection](seek-cli_UI_3.png)
-
-</div>
-
----
-
 ## ⚠️ Special Note
 
 🎉 **This project was completely vibe-coded for a Hackathon!** 🎉
@@ -99,6 +82,35 @@ Think of it as having multiple AI assistants living in your terminal, each speci
    - Fallback agent for non-specialized requests
    - Context-aware responses
    - Code explanations and documentation help
+
+## 📸 Screenshots
+
+<div align="center">
+
+### Main Interface
+![SEEK CLI Main Interface](seek-cli_UI_1.png)
+
+### Command Window
+![SEEK CLI Streaming](seek-cli_UI_2.png)
+
+### Provider Selection
+![SEEK CLI Provider Selection](seek-cli_UI_4.png)
+
+### Model Selection
+![SEEK CLI Model Selection](seek-cli_UI_5.png)
+
+### Agent Selection
+![SEEK CLI Agent Selection](seek-cli_UI_3.png)
+
+### Context File Selection
+![SEEK CLI Context File selection](seek-cli_UI_6.png)
+
+### Generation Rendering
+![SEEK CLI Generation Rendering](seek-cli_UI_7.png)
+
+</div>
+
+---
 
 ### 🎨 Beautiful Terminal UI
 
