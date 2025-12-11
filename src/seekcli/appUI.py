@@ -1606,11 +1606,10 @@ class AppUI(App):
             "openai": "OpenAI",
             "google": "Google",
             "xai": "xAI",
-            "brainspark": "brAInspark",
         }
 
         # Define all providers we want to show (registered + dummy)
-        all_providers_order = ["ollama", "brainspark", "openai", "google", "xai"]
+        all_providers_order = ["ollama", "openai", "google", "xai"]
 
         for provider_name in all_providers_order:
             try:
