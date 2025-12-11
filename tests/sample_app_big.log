@@ -1,0 +1,402 @@
+2025-12-10 08:00:01 [INFO] Application startup initiated
+2025-12-10 08:00:01 [INFO] Loading configuration from /etc/app/config.yaml
+2025-12-10 08:00:02 [INFO] Database connection pool initialized: max_connections=50
+2025-12-10 08:00:02 [INFO] Redis cache connected: localhost:6379
+2025-12-10 08:00:03 [INFO] Starting HTTP server on 0.0.0.0:8080
+2025-12-10 08:00:03 [INFO] Worker threads initialized: count=4
+2025-12-10 08:00:04 [INFO] Application ready to accept connections
+2025-12-10 08:00:15 [INFO] GET /api/v1/health - 200 OK - 2ms
+2025-12-10 08:00:23 [INFO] POST /api/v1/auth/login - 200 OK - 145ms - user=john.doe
+2025-12-10 08:00:28 [INFO] GET /api/v1/users/123 - 200 OK - 23ms
+2025-12-10 08:00:35 [INFO] GET /api/v1/products - 200 OK - 67ms
+2025-12-10 08:00:42 [INFO] POST /api/v1/orders - 201 Created - 234ms - user=john.doe
+2025-12-10 08:00:55 [WARNING] Database query slow: SELECT * FROM orders WHERE user_id=123 took 3245ms
+2025-12-10 08:01:03 [INFO] GET /api/v1/orders/456 - 200 OK - 45ms
+2025-12-10 08:01:12 [ERROR] Database connection lost: psycopg2.OperationalError: server closed the connection unexpectedly
+2025-12-10 08:01:12 [INFO] Attempting database reconnection... (attempt 1/3)
+2025-12-10 08:01:15 [INFO] Database reconnection successful
+2025-12-10 08:01:20 [INFO] GET /api/v1/products/789 - 200 OK - 34ms
+2025-12-10 08:01:28 [INFO] POST /api/v1/auth/logout - 200 OK - 12ms - user=john.doe
+2025-12-10 08:01:35 [INFO] GET /api/v1/health - 200 OK - 1ms
+2025-12-10 08:01:45 [INFO] POST /api/v1/auth/login - 200 OK - 156ms - user=jane.smith
+2025-12-10 08:01:52 [INFO] GET /api/v1/dashboard - 200 OK - 89ms
+2025-12-10 08:02:01 [WARNING] High memory usage detected: 85% of available RAM
+2025-12-10 08:02:05 [INFO] GET /api/v1/reports/sales - 200 OK - 456ms
+2025-12-10 08:02:15 [ERROR] Failed to send email notification: smtplib.SMTPException: Connection refused
+2025-12-10 08:02:20 [INFO] POST /api/v1/products - 201 Created - 189ms - user=admin
+2025-12-10 08:02:28 [INFO] GET /api/v1/analytics - 200 OK - 234ms
+2025-12-10 08:02:35 [INFO] GET /api/v1/users - 200 OK - 123ms
+2025-12-10 08:02:42 [WARNING] Cache miss rate above threshold: 45% (threshold: 30%)
+2025-12-10 08:02:50 [INFO] DELETE /api/v1/products/101 - 204 No Content - 78ms
+2025-12-10 08:03:01 [INFO] GET /api/v1/inventory - 200 OK - 345ms
+2025-12-10 08:03:12 [ERROR] Validation error: Invalid email format for user registration
+2025-12-10 08:03:12 [INFO] POST /api/v1/auth/register - 400 Bad Request - 23ms
+2025-12-10 08:03:20 [INFO] GET /api/v1/categories - 200 OK - 67ms
+2025-12-10 08:03:28 [INFO] PUT /api/v1/users/123 - 200 OK - 145ms - user=admin
+2025-12-10 08:03:35 [INFO] GET /api/v1/orders - 200 OK - 234ms
+2025-12-10 08:03:45 [WARNING] API rate limit approaching: 950/1000 requests in last minute
+2025-12-10 08:03:52 [INFO] POST /api/v1/payments - 200 OK - 567ms
+2025-12-10 08:04:03 [ERROR] Payment gateway timeout: stripe.error.APIConnectionError: Connection timed out
+2025-12-10 08:04:03 [INFO] POST /api/v1/payments - 504 Gateway Timeout - 30002ms
+2025-12-10 08:04:15 [INFO] GET /api/v1/health - 200 OK - 2ms
+2025-12-10 08:04:25 [INFO] GET /api/v1/products/search?q=laptop - 200 OK - 123ms
+2025-12-10 08:04:35 [INFO] POST /api/v1/cart/add - 200 OK - 45ms - user=jane.smith
+2025-12-10 08:04:42 [WARNING] Redis connection pool exhausted: all connections in use
+2025-12-10 08:04:45 [INFO] GET /api/v1/cart - 200 OK - 89ms
+2025-12-10 08:04:55 [INFO] POST /api/v1/checkout - 200 OK - 678ms - user=jane.smith
+2025-12-10 08:05:05 [INFO] GET /api/v1/orders/789 - 200 OK - 56ms
+2025-12-10 08:05:15 [ERROR] Database query failed: psycopg2.errors.DeadlockDetected: deadlock detected
+2025-12-10 08:05:15 [INFO] Retrying database operation... (attempt 1/3)
+2025-12-10 08:05:17 [INFO] Database operation successful on retry
+2025-12-10 08:05:25 [INFO] GET /api/v1/notifications - 200 OK - 34ms
+2025-12-10 08:05:35 [INFO] POST /api/v1/notifications/read - 200 OK - 23ms
+2025-12-10 08:05:45 [WARNING] Disk space low on /var/log: 92% used
+2025-12-10 08:05:52 [INFO] GET /api/v1/settings - 200 OK - 45ms
+2025-12-10 08:06:01 [INFO] PUT /api/v1/settings - 200 OK - 123ms - user=admin
+2025-12-10 08:06:12 [ERROR] File upload failed: IOError: No space left on device
+2025-12-10 08:06:12 [INFO] POST /api/v1/upload - 507 Insufficient Storage - 2345ms
+2025-12-10 08:06:23 [INFO] GET /api/v1/downloads/report.pdf - 200 OK - 567ms
+2025-12-10 08:06:35 [INFO] GET /api/v1/health - 200 OK - 1ms
+2025-12-10 08:06:45 [WARNING] CPU usage high: 95% for last 30 seconds
+2025-12-10 08:06:52 [INFO] POST /api/v1/search - 200 OK - 234ms
+2025-12-10 08:07:03 [INFO] GET /api/v1/recommendations - 200 OK - 345ms
+2025-12-10 08:07:15 [ERROR] External API call failed: requests.exceptions.ConnectionError: Max retries exceeded
+2025-12-10 08:07:20 [INFO] GET /api/v1/weather - 503 Service Unavailable - 5001ms
+2025-12-10 08:07:30 [INFO] POST /api/v1/feedback - 201 Created - 78ms
+2025-12-10 08:07:40 [INFO] GET /api/v1/faq - 200 OK - 23ms
+2025-12-10 08:07:50 [INFO] GET /api/v1/contact - 200 OK - 12ms
+2025-12-10 08:08:01 [WARNING] Background job queue length: 1250 (threshold: 1000)
+2025-12-10 08:08:12 [INFO] POST /api/v1/subscribe - 200 OK - 145ms
+2025-12-10 08:08:23 [INFO] GET /api/v1/blog - 200 OK - 89ms
+2025-12-10 08:08:35 [INFO] GET /api/v1/blog/post/123 - 200 OK - 67ms
+2025-12-10 08:08:45 [ERROR] Image processing failed: PIL.UnidentifiedImageError: cannot identify image file
+2025-12-10 08:08:52 [INFO] GET /api/v1/images/thumbnail/456 - 500 Internal Server Error - 234ms
+2025-12-10 08:09:03 [INFO] POST /api/v1/comments - 201 Created - 123ms
+2025-12-10 08:09:15 [INFO] GET /api/v1/comments/789 - 200 OK - 45ms
+2025-12-10 08:09:25 [WARNING] Authentication token expired for user: jane.smith
+2025-12-10 08:09:25 [INFO] GET /api/v1/profile - 401 Unauthorized - 5ms
+2025-12-10 08:09:35 [INFO] POST /api/v1/auth/refresh - 200 OK - 89ms - user=jane.smith
+2025-12-10 08:09:45 [INFO] GET /api/v1/profile - 200 OK - 56ms
+2025-12-10 08:09:55 [INFO] PUT /api/v1/profile - 200 OK - 178ms - user=jane.smith
+2025-12-10 08:10:05 [INFO] GET /api/v1/statistics - 200 OK - 456ms
+2025-12-10 08:10:15 [ERROR] Database connection pool exhausted: sqlalchemy.exc.TimeoutError: QueuePool limit exceeded
+2025-12-10 08:10:20 [WARNING] Increasing database connection pool size: 50 -> 75
+2025-12-10 08:10:25 [INFO] GET /api/v1/export/csv - 200 OK - 2345ms
+2025-12-10 08:10:35 [INFO] GET /api/v1/import - 200 OK - 34ms
+2025-12-10 08:10:45 [INFO] POST /api/v1/import/data - 200 OK - 5678ms
+2025-12-10 08:10:55 [WARNING] Large payload received: 15MB (limit: 10MB)
+2025-12-10 08:10:55 [INFO] POST /api/v1/upload/bulk - 413 Payload Too Large - 234ms
+2025-12-10 08:11:05 [INFO] GET /api/v1/health - 200 OK - 2ms
+2025-12-10 08:11:15 [INFO] GET /api/v1/status - 200 OK - 12ms
+2025-12-10 08:11:25 [ERROR] WebSocket connection failed: websockets.exceptions.ConnectionClosed: code=1006, no reason
+2025-12-10 08:11:30 [INFO] Attempting WebSocket reconnection...
+2025-12-10 08:11:33 [INFO] WebSocket reconnected successfully
+2025-12-10 08:11:40 [INFO] GET /api/v1/realtime/feed - 200 OK - 45ms
+2025-12-10 08:11:50 [INFO] POST /api/v1/messages - 201 Created - 89ms
+2025-12-10 08:12:01 [INFO] GET /api/v1/messages - 200 OK - 123ms
+2025-12-10 08:12:12 [WARNING] Database replication lag detected: 15 seconds behind master
+2025-12-10 08:12:23 [INFO] DELETE /api/v1/messages/456 - 204 No Content - 67ms
+2025-12-10 08:12:35 [INFO] GET /api/v1/inbox - 200 OK - 234ms
+2025-12-10 08:12:45 [INFO] GET /api/v1/sent - 200 OK - 189ms
+2025-12-10 08:12:55 [ERROR] Email sending failed: smtplib.SMTPAuthenticationError: Username and Password not accepted
+2025-12-10 08:13:05 [INFO] POST /api/v1/email/send - 502 Bad Gateway - 3456ms
+2025-12-10 08:13:15 [INFO] GET /api/v1/templates - 200 OK - 56ms
+2025-12-10 08:13:25 [INFO] POST /api/v1/templates - 201 Created - 145ms - user=admin
+2025-12-10 08:13:35 [INFO] GET /api/v1/workflows - 200 OK - 234ms
+2025-12-10 08:13:45 [WARNING] Background worker crashed: Worker process died unexpectedly
+2025-12-10 08:13:47 [INFO] Restarting background worker...
+2025-12-10 08:13:50 [INFO] Background worker restarted successfully
+2025-12-10 08:13:58 [INFO] GET /api/v1/jobs - 200 OK - 178ms
+2025-12-10 08:14:08 [INFO] POST /api/v1/jobs/run - 202 Accepted - 23ms
+2025-12-10 08:14:18 [INFO] GET /api/v1/jobs/status/789 - 200 OK - 45ms
+2025-12-10 08:14:28 [ERROR] Job execution failed: RuntimeError: Unexpected error in job processor
+2025-12-10 08:14:35 [INFO] GET /api/v1/health - 200 OK - 1ms
+2025-12-10 08:14:45 [INFO] GET /api/v1/metrics - 200 OK - 89ms
+2025-12-10 08:14:55 [INFO] GET /api/v1/logs - 200 OK - 456ms
+2025-12-10 08:15:05 [WARNING] Log file size exceeds threshold: /var/log/app.log is 2.5GB
+2025-12-10 08:15:12 [INFO] Rotating log files...
+2025-12-10 08:15:15 [INFO] Log rotation completed successfully
+2025-12-10 08:15:25 [INFO] POST /api/v1/audit/log - 201 Created - 34ms
+2025-12-10 08:15:35 [INFO] GET /api/v1/audit/trail - 200 OK - 345ms
+2025-12-10 08:15:45 [INFO] GET /api/v1/permissions - 200 OK - 67ms
+2025-12-10 08:15:55 [ERROR] Authorization failed: User does not have required permissions
+2025-12-10 08:15:55 [INFO] POST /api/v1/admin/users - 403 Forbidden - 12ms
+2025-12-10 08:16:05 [INFO] GET /api/v1/roles - 200 OK - 89ms
+2025-12-10 08:16:15 [INFO] PUT /api/v1/roles/moderator - 200 OK - 134ms - user=admin
+2025-12-10 08:16:25 [INFO] GET /api/v1/groups - 200 OK - 123ms
+2025-12-10 08:16:35 [INFO] POST /api/v1/groups - 201 Created - 178ms - user=admin
+2025-12-10 08:16:45 [WARNING] Rate limit exceeded for IP: 192.168.1.105
+2025-12-10 08:16:45 [INFO] GET /api/v1/products - 429 Too Many Requests - 2ms
+2025-12-10 08:16:55 [INFO] GET /api/v1/health - 200 OK - 1ms
+2025-12-10 08:17:05 [INFO] GET /api/v1/changelog - 200 OK - 45ms
+2025-12-10 08:17:15 [INFO] GET /api/v1/version - 200 OK - 12ms
+2025-12-10 08:17:25 [ERROR] Configuration reload failed: yaml.YAMLError: mapping values are not allowed here
+2025-12-10 08:17:35 [INFO] GET /api/v1/config - 200 OK - 23ms
+2025-12-10 08:17:45 [INFO] PUT /api/v1/config/features - 200 OK - 156ms - user=admin
+2025-12-10 08:17:55 [INFO] GET /api/v1/features - 200 OK - 67ms
+2025-12-10 08:18:05 [WARNING] Feature flag service unavailable, using cached values
+2025-12-10 08:18:15 [INFO] POST /api/v1/experiments - 201 Created - 234ms - user=admin
+2025-12-10 08:18:25 [INFO] GET /api/v1/experiments - 200 OK - 189ms
+2025-12-10 08:18:35 [INFO] GET /api/v1/ab-tests - 200 OK - 145ms
+2025-12-10 08:18:45 [ERROR] A/B test allocation failed: KeyError: 'experiment_id'
+2025-12-10 08:18:52 [INFO] GET /api/v1/optimize - 500 Internal Server Error - 234ms
+2025-12-10 08:19:02 [INFO] POST /api/v1/events - 201 Created - 45ms
+2025-12-10 08:19:12 [INFO] GET /api/v1/events - 200 OK - 234ms
+2025-12-10 08:19:22 [INFO] GET /api/v1/calendar - 200 OK - 123ms
+2025-12-10 08:19:32 [WARNING] Calendar sync failed: Google Calendar API quota exceeded
+2025-12-10 08:19:42 [INFO] POST /api/v1/reminders - 201 Created - 89ms
+2025-12-10 08:19:52 [INFO] GET /api/v1/reminders - 200 OK - 67ms
+2025-12-10 08:20:02 [INFO] DELETE /api/v1/reminders/123 - 204 No Content - 45ms
+2025-12-10 08:20:12 [INFO] GET /api/v1/health - 200 OK - 2ms
+2025-12-10 08:20:22 [ERROR] Scheduled task failed: celery.exceptions.Retry: Task exceeded time limit
+2025-12-10 08:20:30 [INFO] Rescheduling failed task: send_daily_report
+2025-12-10 08:20:38 [INFO] GET /api/v1/tasks - 200 OK - 234ms
+2025-12-10 08:20:48 [INFO] POST /api/v1/tasks - 201 Created - 178ms - user=admin
+2025-12-10 08:20:58 [INFO] GET /api/v1/schedules - 200 OK - 145ms
+2025-12-10 08:21:08 [INFO] PUT /api/v1/schedules/456 - 200 OK - 189ms - user=admin
+2025-12-10 08:21:18 [WARNING] Memory leak detected in worker process: RSS increased by 500MB in 10 minutes
+2025-12-10 08:21:25 [INFO] Restarting worker process to free memory...
+2025-12-10 08:21:30 [INFO] Worker process restarted successfully
+2025-12-10 08:21:38 [INFO] GET /api/v1/integrations - 200 OK - 123ms
+2025-12-10 08:21:48 [INFO] POST /api/v1/integrations/slack - 201 Created - 456ms - user=admin
+2025-12-10 08:21:58 [ERROR] Slack webhook failed: requests.exceptions.HTTPError: 404 Client Error: Not Found
+2025-12-10 08:22:05 [INFO] POST /api/v1/notifications/slack - 502 Bad Gateway - 3234ms
+2025-12-10 08:22:15 [INFO] GET /api/v1/webhooks - 200 OK - 89ms
+2025-12-10 08:22:25 [INFO] POST /api/v1/webhooks - 201 Created - 134ms - user=admin
+2025-12-10 08:22:35 [INFO] DELETE /api/v1/webhooks/789 - 204 No Content - 67ms
+2025-12-10 08:22:45 [WARNING] Webhook delivery failed: Connection timeout after 30 seconds
+2025-12-10 08:22:50 [INFO] Retrying webhook delivery... (attempt 1/3)
+2025-12-10 08:23:00 [INFO] GET /api/v1/health - 200 OK - 1ms
+2025-12-10 08:23:10 [INFO] GET /api/v1/api-keys - 200 OK - 56ms
+2025-12-10 08:23:20 [INFO] POST /api/v1/api-keys - 201 Created - 145ms - user=admin
+2025-12-10 08:23:30 [ERROR] API key validation failed: Invalid signature
+2025-12-10 08:23:30 [INFO] GET /api/v1/protected - 401 Unauthorized - 12ms
+2025-12-10 08:23:40 [INFO] DELETE /api/v1/api-keys/abc123 - 204 No Content - 45ms
+2025-12-10 08:23:50 [INFO] GET /api/v1/oauth/authorize - 200 OK - 234ms
+2025-12-10 08:24:00 [INFO] POST /api/v1/oauth/token - 200 OK - 456ms
+2025-12-10 08:24:10 [WARNING] OAuth token refresh failed: Token expired and cannot be refreshed
+2025-12-10 08:24:18 [INFO] GET /api/v1/oauth/callback - 302 Found - 89ms
+2025-12-10 08:24:28 [INFO] GET /api/v1/social/connect - 200 OK - 123ms
+2025-12-10 08:24:38 [ERROR] Social login failed: facebook.GraphAPIError: Invalid OAuth access token
+2025-12-10 08:24:45 [INFO] POST /api/v1/auth/facebook - 401 Unauthorized - 1234ms
+2025-12-10 08:24:55 [INFO] GET /api/v1/social/disconnect - 200 OK - 67ms
+2025-12-10 08:25:05 [INFO] POST /api/v1/auth/google - 200 OK - 789ms - user=new_user_123
+2025-12-10 08:25:15 [INFO] GET /api/v1/preferences - 200 OK - 45ms
+2025-12-10 08:25:25 [INFO] PUT /api/v1/preferences - 200 OK - 134ms - user=new_user_123
+2025-12-10 08:25:35 [WARNING] User preference sync failed: Network error
+2025-12-10 08:25:42 [INFO] GET /api/v1/health - 200 OK - 2ms
+2025-12-10 08:25:52 [INFO] GET /api/v1/themes - 200 OK - 34ms
+2025-12-10 08:26:02 [INFO] POST /api/v1/themes/dark - 200 OK - 23ms - user=new_user_123
+2025-12-10 08:26:12 [INFO] GET /api/v1/languages - 200 OK - 45ms
+2025-12-10 08:26:22 [INFO] PUT /api/v1/language/es - 200 OK - 89ms - user=new_user_123
+2025-12-10 08:26:32 [ERROR] Translation service unavailable: requests.exceptions.Timeout: Request timed out
+2025-12-10 08:26:40 [INFO] GET /api/v1/translate - 503 Service Unavailable - 30001ms
+2025-12-10 08:26:50 [INFO] GET /api/v1/locales - 200 OK - 56ms
+2025-12-10 08:27:00 [INFO] GET /api/v1/currencies - 200 OK - 67ms
+2025-12-10 08:27:10 [WARNING] Currency exchange rate API limit reached
+2025-12-10 08:27:18 [INFO] GET /api/v1/exchange-rates - 200 OK - 123ms (using cached data)
+2025-12-10 08:27:28 [INFO] POST /api/v1/conversions - 200 OK - 34ms
+2025-12-10 08:27:38 [INFO] GET /api/v1/regions - 200 OK - 45ms
+2025-12-10 08:27:48 [INFO] GET /api/v1/timezones - 200 OK - 23ms
+2025-12-10 08:27:58 [INFO] PUT /api/v1/timezone - 200 OK - 89ms - user=new_user_123
+2025-12-10 08:28:08 [ERROR] Timezone conversion failed: pytz.exceptions.UnknownTimeZoneError: 'Invalid/Zone'
+2025-12-10 08:28:15 [INFO] GET /api/v1/datetime - 400 Bad Request - 12ms
+2025-12-10 08:28:25 [INFO] GET /api/v1/health - 200 OK - 1ms
+2025-12-10 08:28:35 [INFO] GET /api/v1/formats - 200 OK - 34ms
+2025-12-10 08:28:45 [INFO] POST /api/v1/validate - 200 OK - 45ms
+2025-12-10 08:28:55 [WARNING] Input validation warning: Field 'phone_number' has non-standard format
+2025-12-10 08:29:02 [INFO] POST /api/v1/sanitize - 200 OK - 23ms
+2025-12-10 08:29:12 [ERROR] XSS attempt detected: <script>alert('xss')</script>
+2025-12-10 08:29:12 [INFO] POST /api/v1/comments - 400 Bad Request - 12ms
+2025-12-10 08:29:22 [INFO] GET /api/v1/security/report - 200 OK - 234ms
+2025-12-10 08:29:32 [INFO] POST /api/v1/security/scan - 202 Accepted - 45ms
+2025-12-10 08:29:42 [WARNING] Security scan found 3 potential vulnerabilities
+2025-12-10 08:29:50 [INFO] GET /api/v1/security/vulnerabilities - 200 OK - 156ms
+2025-12-10 08:30:00 [INFO] POST /api/v1/security/patch - 200 OK - 2345ms - user=admin
+2025-12-10 08:30:10 [INFO] GET /api/v1/updates - 200 OK - 89ms
+2025-12-10 08:30:20 [ERROR] Update check failed: ConnectionError: Failed to reach update server
+2025-12-10 08:30:28 [INFO] GET /api/v1/health - 200 OK - 2ms
+2025-12-10 08:30:38 [INFO] POST /api/v1/backup/create - 202 Accepted - 67ms - user=admin
+2025-12-10 08:30:48 [INFO] GET /api/v1/backup/status - 200 OK - 45ms
+2025-12-10 08:30:58 [WARNING] Backup process slow: Only 35% complete after 20 seconds
+2025-12-10 08:31:08 [INFO] GET /api/v1/backup/list - 200 OK - 123ms
+2025-12-10 08:31:18 [INFO] POST /api/v1/restore - 202 Accepted - 89ms - user=admin
+2025-12-10 08:31:28 [ERROR] Restore failed: IOError: Backup file corrupted
+2025-12-10 08:31:35 [INFO] GET /api/v1/restore/status - 500 Internal Server Error - 234ms
+2025-12-10 08:31:45 [INFO] GET /api/v1/snapshots - 200 OK - 156ms
+2025-12-10 08:31:55 [INFO] POST /api/v1/snapshots - 201 Created - 3456ms - user=admin
+2025-12-10 08:32:05 [INFO] DELETE /api/v1/snapshots/old_backup - 204 No Content - 567ms
+2025-12-10 08:32:15 [WARNING] Snapshot cleanup: Deleted 15 old snapshots to free space
+2025-12-10 08:32:22 [INFO] GET /api/v1/storage - 200 OK - 234ms
+2025-12-10 08:32:32 [INFO] GET /api/v1/storage/usage - 200 OK - 145ms
+2025-12-10 08:32:42 [ERROR] Storage quota exceeded: User has used 10.2GB of 10GB quota
+2025-12-10 08:32:50 [INFO] POST /api/v1/files/upload - 507 Insufficient Storage - 123ms
+2025-12-10 08:33:00 [INFO] GET /api/v1/health - 200 OK - 1ms
+2025-12-10 08:33:10 [INFO] GET /api/v1/files - 200 OK - 234ms
+2025-12-10 08:33:20 [INFO] GET /api/v1/files/download/document.pdf - 200 OK - 1234ms
+2025-12-10 08:33:30 [WARNING] Large file download: 250MB file transferred
+2025-12-10 08:33:40 [INFO] DELETE /api/v1/files/temp_123 - 204 No Content - 45ms
+2025-12-10 08:33:50 [INFO] POST /api/v1/files/share - 200 OK - 123ms - user=jane.smith
+2025-12-10 08:34:00 [ERROR] File sharing failed: Permission denied for file_id=456
+2025-12-10 08:34:08 [INFO] GET /api/v1/shares - 200 OK - 89ms
+2025-12-10 08:34:18 [INFO] DELETE /api/v1/shares/xyz789 - 204 No Content - 56ms
+2025-12-10 08:34:28 [INFO] GET /api/v1/folders - 200 OK - 123ms
+2025-12-10 08:34:38 [INFO] POST /api/v1/folders - 201 Created - 78ms - user=jane.smith
+2025-12-10 08:34:48 [INFO] PUT /api/v1/folders/work - 200 OK - 89ms - user=jane.smith
+2025-12-10 08:34:58 [WARNING] Folder depth exceeds recommended limit: 15 levels deep
+2025-12-10 08:35:05 [INFO] GET /api/v1/search/files - 200 OK - 456ms
+2025-12-10 08:35:15 [INFO] POST /api/v1/tags - 201 Created - 45ms
+2025-12-10 08:35:25 [INFO] GET /api/v1/tags - 200 OK - 67ms
+2025-12-10 08:35:35 [INFO] PUT /api/v1/files/123/tags - 200 OK - 89ms
+2025-12-10 08:35:45 [ERROR] Tag service unavailable: redis.exceptions.ConnectionError
+2025-12-10 08:35:52 [INFO] GET /api/v1/health - 200 OK - 2ms
+2025-12-10 08:36:02 [INFO] GET /api/v1/activity - 200 OK - 234ms
+2025-12-10 08:36:12 [INFO] GET /api/v1/activity/feed - 200 OK - 345ms
+2025-12-10 08:36:22 [WARNING] Activity feed query slow: took 5234ms to fetch 1000 items
+2025-12-10 08:36:30 [INFO] POST /api/v1/activity/like - 200 OK - 45ms
+2025-12-10 08:36:40 [INFO] POST /api/v1/activity/comment - 201 Created - 123ms
+2025-12-10 08:36:50 [INFO] DELETE /api/v1/activity/comment/999 - 204 No Content - 67ms
+2025-12-10 08:37:00 [ERROR] Comment moderation failed: ML model unavailable
+2025-12-10 08:37:08 [INFO] POST /api/v1/moderate - 503 Service Unavailable - 234ms
+2025-12-10 08:37:18 [INFO] GET /api/v1/reports - 200 OK - 156ms
+2025-12-10 08:37:28 [INFO] POST /api/v1/reports/spam - 201 Created - 89ms
+2025-12-10 08:37:38 [INFO] GET /api/v1/reports/review - 200 OK - 234ms
+2025-12-10 08:37:48 [WARNING] High spam report rate: 45 reports in last hour
+2025-12-10 08:37:55 [INFO] POST /api/v1/block/user - 200 OK - 123ms - user=moderator
+2025-12-10 08:38:05 [INFO] GET /api/v1/blocked - 200 OK - 89ms
+2025-12-10 08:38:15 [INFO] DELETE /api/v1/blocked/user_456 - 204 No Content - 56ms
+2025-12-10 08:38:25 [INFO] GET /api/v1/moderation/queue - 200 OK - 345ms
+2025-12-10 08:38:35 [ERROR] Moderation action failed: User already banned
+2025-12-10 08:38:42 [INFO] GET /api/v1/health - 200 OK - 1ms
+2025-12-10 08:38:52 [INFO] POST /api/v1/flags - 201 Created - 78ms
+2025-12-10 08:39:02 [INFO] GET /api/v1/flags - 200 OK - 123ms
+2025-12-10 08:39:12 [INFO] PUT /api/v1/flags/123 - 200 OK - 89ms - user=moderator
+2025-12-10 08:39:22 [WARNING] Content flag backlog: 250 items pending review
+2025-12-10 08:39:30 [INFO] GET /api/v1/appeals - 200 OK - 234ms
+2025-12-10 08:39:40 [INFO] POST /api/v1/appeals - 201 Created - 145ms
+2025-12-10 08:39:50 [INFO] PUT /api/v1/appeals/789/approve - 200 OK - 167ms - user=admin
+2025-12-10 08:40:00 [ERROR] Appeal processing failed: Database constraint violation
+2025-12-10 08:40:08 [INFO] GET /api/v1/stats - 200 OK - 456ms
+2025-12-10 08:40:18 [INFO] GET /api/v1/stats/users - 200 OK - 234ms
+2025-12-10 08:40:28 [INFO] GET /api/v1/stats/engagement - 200 OK - 345ms
+2025-12-10 08:40:38 [WARNING] Statistics calculation timeout: Query exceeded 30 seconds
+2025-12-10 08:40:45 [INFO] GET /api/v1/stats/revenue - 500 Internal Server Error - 30002ms
+2025-12-10 08:40:55 [INFO] GET /api/v1/health - 200 OK - 2ms
+2025-12-10 08:41:05 [INFO] GET /api/v1/charts/daily - 200 OK - 567ms
+2025-12-10 08:41:15 [INFO] GET /api/v1/charts/weekly - 200 OK - 678ms
+2025-12-10 08:41:25 [ERROR] Chart generation failed: matplotlib.pyplot.error: Invalid data format
+2025-12-10 08:41:32 [INFO] GET /api/v1/visualizations - 500 Internal Server Error - 234ms
+2025-12-10 08:41:42 [INFO] POST /api/v1/exports/pdf - 202 Accepted - 89ms
+2025-12-10 08:41:52 [INFO] GET /api/v1/exports/status/abc123 - 200 OK - 45ms
+2025-12-10 08:42:02 [WARNING] Export generation slow: Still processing after 20 seconds
+2025-12-10 08:42:10 [INFO] GET /api/v1/exports/download/abc123 - 200 OK - 2345ms
+2025-12-10 08:42:20 [INFO] GET /api/v1/invoices - 200 OK - 234ms
+2025-12-10 08:42:30 [INFO] POST /api/v1/invoices - 201 Created - 456ms - user=accounting
+2025-12-10 08:42:40 [ERROR] Invoice generation failed: Template rendering error
+2025-12-10 08:42:48 [INFO] GET /api/v1/invoices/inv_789 - 500 Internal Server Error - 123ms
+2025-12-10 08:42:58 [INFO] GET /api/v1/health - 200 OK - 1ms
+2025-12-10 08:43:08 [INFO] PUT /api/v1/invoices/inv_456 - 200 OK - 234ms - user=accounting
+2025-12-10 08:43:18 [INFO] POST /api/v1/invoices/inv_456/send - 200 OK - 789ms
+2025-12-10 08:43:28 [WARNING] Email delivery delayed: SMTP server queue full
+2025-12-10 08:43:35 [INFO] GET /api/v1/receipts - 200 OK - 156ms
+2025-12-10 08:43:45 [INFO] POST /api/v1/receipts - 201 Created - 123ms
+2025-12-10 08:43:55 [INFO] GET /api/v1/transactions - 200 OK - 345ms
+2025-12-10 08:44:05 [ERROR] Transaction processing failed: stripe.error.CardError: Card declined
+2025-12-10 08:44:12 [INFO] POST /api/v1/payments/process - 402 Payment Required - 1234ms
+2025-12-10 08:44:22 [INFO] GET /api/v1/payments/history - 200 OK - 234ms
+2025-12-10 08:44:32 [INFO] POST /api/v1/refunds - 201 Created - 567ms - user=customer_service
+2025-12-10 08:44:42 [WARNING] Refund amount exceeds original transaction: requested $150, original $100
+2025-12-10 08:44:50 [INFO] GET /api/v1/refunds - 200 OK - 123ms
+2025-12-10 08:45:00 [INFO] GET /api/v1/health - 200 OK - 1ms
+2025-12-10 08:45:10 [INFO] GET /api/v1/billing - 200 OK - 234ms
+2025-12-10 08:45:20 [INFO] PUT /api/v1/billing/address - 200 OK - 145ms - user=john.doe
+2025-12-10 08:45:30 [ERROR] Billing update failed: Invalid postal code format
+2025-12-10 08:45:38 [INFO] PUT /api/v1/payment-methods - 400 Bad Request - 89ms
+2025-12-10 08:45:48 [INFO] GET /api/v1/subscriptions - 200 OK - 156ms
+2025-12-10 08:45:58 [INFO] POST /api/v1/subscriptions/upgrade - 200 OK - 789ms - user=john.doe
+2025-12-10 08:46:08 [WARNING] Subscription upgrade: Prorated amount calculation took 5 seconds
+2025-12-10 08:46:15 [INFO] GET /api/v1/plans - 200 OK - 89ms
+2025-12-10 08:46:25 [INFO] GET /api/v1/plans/compare - 200 OK - 123ms
+2025-12-10 08:46:35 [INFO] POST /api/v1/trial/start - 201 Created - 234ms - user=new_user_456
+2025-12-10 08:46:45 [ERROR] Trial activation failed: User already used trial period
+2025-12-10 08:46:52 [INFO] GET /api/v1/coupons - 200 OK - 67ms
+2025-12-10 08:47:02 [INFO] POST /api/v1/coupons/apply - 200 OK - 145ms
+2025-12-10 08:47:12 [WARNING] Coupon code expired: SUMMER2025 expired on 2025-09-30
+2025-12-10 08:47:20 [INFO] GET /api/v1/health - 200 OK - 2ms
+2025-12-10 08:47:30 [INFO] GET /api/v1/promotions - 200 OK - 123ms
+2025-12-10 08:47:40 [INFO] POST /api/v1/promotions - 201 Created - 234ms - user=marketing
+2025-12-10 08:47:50 [ERROR] Promotion creation failed: Overlapping promotion period
+2025-12-10 08:48:00 [INFO] DELETE /api/v1/promotions/promo_123 - 204 No Content - 89ms
+2025-12-10 08:48:10 [INFO] GET /api/v1/campaigns - 200 OK - 234ms
+2025-12-10 08:48:20 [INFO] POST /api/v1/campaigns - 201 Created - 456ms - user=marketing
+2025-12-10 08:48:30 [WARNING] Campaign budget exceeded: Spent $10,500 of $10,000 budget
+2025-12-10 08:48:38 [INFO] GET /api/v1/campaigns/metrics - 200 OK - 567ms
+2025-12-10 08:48:48 [INFO] GET /api/v1/conversions - 200 OK - 345ms
+2025-12-10 08:48:58 [ERROR] Conversion tracking failed: Google Analytics API error
+2025-12-10 08:49:05 [INFO] POST /api/v1/tracking/event - 502 Bad Gateway - 3456ms
+2025-12-10 08:49:15 [INFO] GET /api/v1/analytics/dashboard - 200 OK - 789ms
+2025-12-10 08:49:25 [INFO] GET /api/v1/analytics/reports - 200 OK - 456ms
+2025-12-10 08:49:35 [WARNING] Analytics data incomplete: Missing data for 2025-12-09
+2025-12-10 08:49:42 [INFO] GET /api/v1/health - 200 OK - 1ms
+2025-12-10 08:49:52 [INFO] POST /api/v1/segments - 201 Created - 234ms - user=marketing
+2025-12-10 08:50:02 [INFO] GET /api/v1/segments - 200 OK - 178ms
+2025-12-10 08:50:12 [ERROR] Segment calculation failed: Too many conditions in query
+2025-12-10 08:50:20 [INFO] GET /api/v1/audiences - 500 Internal Server Error - 30001ms
+2025-12-10 08:50:30 [INFO] POST /api/v1/audiences - 201 Created - 345ms - user=marketing
+2025-12-10 08:50:40 [INFO] GET /api/v1/targeting - 200 OK - 234ms
+2025-12-10 08:50:50 [WARNING] Targeting criteria too broad: Matches 95% of users
+2025-12-10 08:51:00 [INFO] GET /api/v1/personalization - 200 OK - 456ms
+2025-12-10 08:51:10 [INFO] POST /api/v1/recommendations - 200 OK - 789ms
+2025-12-10 08:51:20 [ERROR] Recommendation engine failed: Model inference timeout
+2025-12-10 08:51:28 [INFO] GET /api/v1/suggestions - 503 Service Unavailable - 30002ms
+2025-12-10 08:51:38 [INFO] GET /api/v1/health - 200 OK - 2ms
+2025-12-10 08:51:48 [INFO] GET /api/v1/ml/models - 200 OK - 123ms
+2025-12-10 08:51:58 [INFO] POST /api/v1/ml/train - 202 Accepted - 234ms - user=data_scientist
+2025-12-10 08:52:08 [WARNING] Model training: Using CPU, this will be slow (GPU unavailable)
+2025-12-10 08:52:15 [INFO] GET /api/v1/ml/training/status - 200 OK - 67ms
+2025-12-10 08:52:25 [ERROR] Model training failed: CUDA out of memory error
+2025-12-10 08:52:32 [INFO] GET /api/v1/ml/metrics - 500 Internal Server Error - 123ms
+2025-12-10 08:52:42 [INFO] POST /api/v1/ml/deploy - 200 OK - 3456ms - user=data_scientist
+2025-12-10 08:52:52 [INFO] GET /api/v1/ml/predictions - 200 OK - 234ms
+2025-12-10 08:53:02 [WARNING] Prediction latency high: Average response time 2.5s (target: 200ms)
+2025-12-10 08:53:10 [INFO] POST /api/v1/ml/batch-predict - 202 Accepted - 89ms
+2025-12-10 08:53:20 [INFO] GET /api/v1/datasets - 200 OK - 345ms
+2025-12-10 08:53:30 [INFO] POST /api/v1/datasets - 201 Created - 567ms - user=data_scientist
+2025-12-10 08:53:40 [ERROR] Dataset upload failed: File format not supported
+2025-12-10 08:53:48 [INFO] GET /api/v1/health - 200 OK - 1ms
+2025-12-10 08:53:58 [INFO] GET /api/v1/pipelines - 200 OK - 234ms
+2025-12-10 08:54:08 [INFO] POST /api/v1/pipelines - 201 Created - 456ms - user=data_engineer
+2025-12-10 08:54:18 [WARNING] Pipeline execution: Step 3 of 10 failed, retrying...
+2025-12-10 08:54:25 [INFO] GET /api/v1/pipelines/run/xyz123 - 200 OK - 123ms
+2025-12-10 08:54:35 [ERROR] Pipeline failed: airflow.exceptions.AirflowException: Task failed with exit code 1
+2025-12-10 08:54:42 [INFO] POST /api/v1/pipelines/retry - 200 OK - 89ms
+2025-12-10 08:54:52 [INFO] GET /api/v1/logs/pipeline - 200 OK - 234ms
+2025-12-10 08:55:02 [INFO] GET /api/v1/monitoring - 200 OK - 456ms
+2025-12-10 08:55:12 [WARNING] System health degraded: 2 of 5 health checks failing
+2025-12-10 08:55:20 [INFO] GET /api/v1/alerts - 200 OK - 178ms
+2025-12-10 08:55:30 [INFO] POST /api/v1/alerts - 201 Created - 123ms - user=devops
+2025-12-10 08:55:40 [ERROR] Alert delivery failed: PagerDuty API error
+2025-12-10 08:55:48 [INFO] GET /api/v1/health - 200 OK - 2ms
+2025-12-10 08:55:58 [INFO] GET /api/v1/incidents - 200 OK - 234ms
+2025-12-10 08:56:08 [INFO] POST /api/v1/incidents - 201 Created - 345ms - user=on_call_engineer
+2025-12-10 08:56:18 [WARNING] Critical incident created: Database master node unreachable
+2025-12-10 08:56:25 [INFO] PUT /api/v1/incidents/inc_456/status - 200 OK - 89ms
+2025-12-10 08:56:35 [INFO] POST /api/v1/incidents/inc_456/notes - 201 Created - 67ms
+2025-12-10 08:56:45 [ERROR] Incident resolution failed: Dependency service still down
+2025-12-10 08:56:52 [INFO] GET /api/v1/status-page - 200 OK - 123ms
+2025-12-10 08:57:02 [INFO] POST /api/v1/maintenance - 201 Created - 234ms - user=devops
+2025-12-10 08:57:12 [WARNING] Scheduled maintenance window: 2025-12-11 02:00-04:00 UTC
+2025-12-10 08:57:20 [INFO] GET /api/v1/uptime - 200 OK - 156ms
+2025-12-10 08:57:30 [INFO] GET /api/v1/sla - 200 OK - 234ms
+2025-12-10 08:57:40 [ERROR] SLA breach detected: API uptime 99.8% (target: 99.9%)
+2025-12-10 08:57:48 [INFO] GET /api/v1/health - 200 OK - 1ms
+2025-12-10 08:57:58 [INFO] GET /api/v1/documentation - 200 OK - 89ms
+2025-12-10 08:58:08 [INFO] GET /api/v1/openapi.yaml - 200 OK - 45ms
+2025-12-10 08:58:18 [INFO] GET /api/v1/swagger - 200 OK - 67ms
+2025-12-10 08:58:28 [WARNING] API documentation out of sync with actual endpoints
+2025-12-10 08:58:35 [INFO] GET /api/v1/changelog - 200 OK - 56ms
+2025-12-10 08:58:45 [INFO] Application shutdown initiated
+2025-12-10 08:58:45 [INFO] Closing database connections...
+2025-12-10 08:58:46 [INFO] Flushing cache...
+2025-12-10 08:58:47 [INFO] Stopping background workers...
+2025-12-10 08:58:48 [INFO] Graceful shutdown complete
